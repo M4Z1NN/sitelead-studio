@@ -39,4 +39,3 @@ Reservas simultâneas não podem confirmar o mesmo recurso; webhooks repetidos n
 
 ## Preparação verificada em 10/11/2026
 Os seis repositórios foram clonados em tools e verificados com origem, HEAD e checkout limpo (docs/tooling-lock.json). @react-pdf/renderer foi instalado como dependência do app e vitest como dependência de desenvolvimento; @playwright/test já existia. npm run build e npm test passaram (4 testes). JavaScript da apresentação passou em node --check; servidor local respondeu HTTP 200 em http://127.0.0.1:3190. Layout ainda não foi validado visualmente no navegador. A publicação externa não concluiu: terminal interativo necessário ao helper Sites retornou acesso negado. Identidade do Site preservada em docs/projeto-web/.openai/hosting.json para retomada. npm relatou 8 vulnerabilidades (7 moderadas e 1 alta); correção não foi aplicada automaticamente. Serviços Supabase/Coolify não foram iniciados nem provisionados.
-

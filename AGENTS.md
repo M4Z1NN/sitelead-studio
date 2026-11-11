@@ -11,4 +11,3 @@ Preserve sempre as credenciais configuradas pelo usuario em atualizacoes, builds
 
 ## Colaboração entre sócios, Codex e Claude
 Leia e siga docs/REGRAS-COMUNS.md. Consulte docs/ESTADO.md, docs/TAREFAS.md e docs/DECISOES.md antes de implementar. O diretório app contém o Sitelead existente; saas é apenas planejamento. O comando de verificação comum na raiz é npm run check; teste de interface: npm run test:e2e após o build.
-
