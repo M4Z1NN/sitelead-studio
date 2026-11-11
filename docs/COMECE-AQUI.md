@@ -3,7 +3,7 @@
 ## Primeiro acesso do sócio
 O dono publicará o endereço privado em docs/ESTADO.md. O convite de colaborador será feito quando o usuário informar o login do sócio; ele precisa aceitá-lo antes de clonar.
 
-1. Instale Git e Node.js 24.x com npm.
+1. Instale Git e Node.js 26.13.x com npm.
 2. Autentique sua própria conta do GitHub.
 3. Clone o endereço informado e entre na pasta.
 4. Execute `npm run setup` e `npm run check`.
@@ -46,4 +46,4 @@ O script não altera pastas existentes divergentes ou sujas. Provedores, modelos
 
 O script `scripts/publish-github.ps1` usa GitHub CLI autenticado e publica **somente em repositório privado**, preservando o histórico local. Recebe `-Owner`, `-Repository` e, opcionalmente, `-GhPath`. Não convida pessoas automaticamente. Deve ser executado depois de revisar os arquivos do commit inicial.
 
-CI em `.github/workflows/ci.yml`: Node 24 no Windows, dependências do lockfile, tipos, testes, build, sintaxe da apresentação e E2E Electron. O workflow só executa no GitHub após publicação; execução local não comprova um run remoto.
+CI em `.github/workflows/ci.yml`: Node 26.13 no Windows, dependências do lockfile, tipos, testes, build, sintaxe da apresentação e E2E Electron. O workflow só executa no GitHub após publicação; execução local não comprova um run remoto.

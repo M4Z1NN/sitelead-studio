@@ -2,8 +2,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
-if (Number(process.versions.node.split('.')[0]) !== 24) {
-  console.error('Use Node.js 24.x. Consulte .nvmrc e docs/COMECE-AQUI.md.');
+if (Number(process.versions.node.split('.')[0]) !== 26) {
+  console.error('Use Node.js 26.13.x. Consulte .nvmrc e docs/COMECE-AQUI.md.');
   process.exit(1);
 }
 const npmCli = process.env.npm_execpath || path.join(path.dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js');

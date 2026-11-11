@@ -8,7 +8,7 @@ Projeto compartilhado entre os sócios, com uso de Codex e Claude Code. **Studio
 
 ## Começar em outro computador
 
-Pré-requisitos: Git e Node.js **24.x** com npm. Para executar o aplicativo, use Windows, plataforma atualmente validada.
+Pré-requisitos: Git e Node.js **26.13.x** com npm. Para executar o aplicativo, use Windows, plataforma atualmente validada.
 
 1. Clone o repositório privado (o endereço será registrado em `docs/ESTADO.md`).
 2. Na raiz, execute `npm run setup`.

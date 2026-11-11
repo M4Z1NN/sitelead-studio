@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Sitelead comercial, planejamento e futuro SaaS de beleza e estética",
-  "engines": { "node": ">=24 <25" },
+  "engines": { "node": ">=26 <27" },
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "check": "node scripts/check.mjs",

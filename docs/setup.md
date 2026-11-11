@@ -73,3 +73,6 @@ A nova tentativa de publicação conseguiu iniciar o helper Sites, mas write_std
 Criado repositório Git próprio na raiz Sitelead, isolado do repositório da pasta pessoal. README, CLAUDE.md e regras comuns orientam Codex e Claude; quadro inicial, decisões e estado compartilhado em docs. Scripts de setup/check/apresentação/sincronização com versões fixadas, templates de PR/issue e workflow Windows/Node 24 preparados.
 Verificação local: npm run tools:verify aprovou sete checkouts; npm run check aprovou tipos, quatro testes de regras, build e sintaxe da apresentação; npm run test:e2e aprovou quatro testes Electron com dados temporários. O script de publicação usa repositório privado e autenticação por comando, sem alterar configurações globais.
 GitHub CLI 2.103.3 obtido do release oficial cli/cli e SHA-256 comparado com o digest do asset. CLI ainda aguardando login via fluxo de dispositivo; GitHub Actions remoto e convite do sócio não executados neste ponto. O usuário pediu para deixar o convite para quando informar o login.
+
+O teste de instalação limpa identificou que o Node efetivamente instalado e usado nos checks é v26.13.0. A versão comum foi corrigida em .nvmrc, engines, CI, setup e documentação para 26.13.0 (série 26), em vez da referência antiga a 24. Nenhum runtime global foi alterado.
+

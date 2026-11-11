@@ -10,7 +10,7 @@
 - Regras comuns em docs/REGRAS-COMUNS.md, lidas por AGENTS.md e CLAUDE.md.
 - Instalação: npm run setup. Verificação: npm run check. Interface: npm run test:e2e.
 - Fontes externas: tools/manifest.json fixa ChatDev e os seis repositórios adicionais. Todos são opcionais para rodar o app; não são serviços de produção.
-- GitHub Actions configurado para Windows/Node 24; só rodará remotamente após publicação.
+- GitHub Actions configurado para Windows/Node 26.13; só rodará remotamente após publicação.
 - Modelos de PR/issue e quadro inicial em docs/TAREFAS.md.
 
 ## GitHub
