@@ -76,3 +76,7 @@ GitHub CLI 2.103.3 obtido do release oficial cli/cli e SHA-256 comparado com o d
 
 O teste de instalação limpa identificou que o Node efetivamente instalado e usado nos checks é v26.13.0. A versão comum foi corrigida em .nvmrc, engines, CI, setup e documentação para 26.13.0 (série 26), em vez da referência antiga a 24. Nenhum runtime global foi alterado.
 
+
+## Reprodução em clone limpo
+Foi criado clone independente em diretório temporário, sem node_modules ou artefatos do computador original. npm run setup instalou o lockfile; npm run check aprovou tipos, 4 testes, build e sintaxe da apresentação; npm run test:e2e aprovou 4 casos Electron. npm run tools:sync -- --only spec-kit clonou e verificou a revisão fixada. Nenhum serviço externo ou dado real foi usado.
+Repositório principal revisado: dependências, ferramentas externas, .env, segredos, bancos e artefatos locais ficam ignorados. Busca de padrões conhecidos de tokens/chaves nos arquivos staged não encontrou correspondências. Os commits de preparação foram feitos no Git próprio do projeto. A publicação remota depende da autenticação GitHub CLI em andamento; o convite do sócio continua reservado para depois.
