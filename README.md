@@ -1,0 +1,47 @@
+# Sitelead + SaaS de beleza e estética
+
+Projeto compartilhado entre os sócios, com uso de Codex e Claude Code. **Studio OS** é o nome provisório do SaaS.
+
+- **Sitelead (`app/`)**: aplicativo desktop existente para prospecção, CRM e prévias. A nova direção é gerar propostas PDF padronizadas com a marca do cliente.
+- **SaaS (`saas/`)**: produto web planejado para barbearias, salões e estética. Ainda não implementado.
+- **Apresentação (`docs/projeto-web/index.html`)**: visão do negócio com mapas mentais. `docs/Apresentacao-Socios.html` é a cópia portátil.
+
+## Começar em outro computador
+
+Pré-requisitos: Git e Node.js **24.x** com npm. Para executar o aplicativo, use Windows, plataforma atualmente validada.
+
+1. Clone o repositório privado (o endereço será registrado em `docs/ESTADO.md`).
+2. Na raiz, execute `npm run setup`.
+3. Execute `npm run check`.
+4. Apresentação: `npm run presentation` e abra http://127.0.0.1:3190.
+5. Aplicativo: `npm run build` e `npm start`.
+6. Ferramentas externas opcionais: `npm run tools:sync`.
+
+A apresentação também abre diretamente como arquivo HTML, sem instalação. Instalar dependências não inicia serviços externos, envia mensagens nem cria infraestrutura de produção.
+
+## Trabalhar em dupla
+
+Leia [Comece aqui](docs/COMECE-AQUI.md), [Regras comuns](docs/REGRAS-COMUNS.md) e [Tarefas](docs/TAREFAS.md).
+
+Uma tarefa por branch, um responsável por tarefa, revisão pelo outro sócio e integração por pull request. Cada pessoa usa seu próprio computador, suas contas e credenciais. Codex e Claude devem consultar a documentação versionada; conversas não são sincronizadas pelo Git.
+
+## Documentação
+
+| Documento | Papel |
+| --- | --- |
+| [Estado atual](docs/ESTADO.md) | O que existe e o que falta |
+| [Plano do produto](docs/PROJETO-SAAS.md) | Objetivo, módulos e entrega |
+| [Produto existente](PRODUCT.md) | Implementação e limites do Sitelead |
+| [Decisões](docs/DECISOES.md) | Decisões aceitas e assuntos em aberto |
+| [Ferramentas](tools/README.md) | Fontes externas e reprodução por commit |
+| [Histórico de verificação](docs/setup.md) | Comandos executados e evidências |
+
+## Comandos na raiz
+
+- `npm run setup`: instala exatamente o lockfile do aplicativo.
+- `npm run check`: tipos, testes, build e sintaxe da apresentação.
+- `npm run test:e2e`: interface Electron com dados temporários; build necessário antes.
+- `npm run tools:sync`: obtém checkouts externos nas revisões do manifesto.
+- `npm run tools:verify`: verifica versões e preserva qualquer alteração local.
+
+Credenciais Google existentes ficam em `%APPDATA%/Sitelead/credentials`, fora do Git. Não copiar esse diretório entre pessoas. Não versionar `.env`, bases de clientes, logs ou chaves.

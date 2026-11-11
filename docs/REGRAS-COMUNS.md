@@ -1,0 +1,31 @@
+# Regras comuns — sócios, Codex e Claude
+
+## Objetivo e contexto
+O Sitelead é nossa ferramenta comercial. O cliente compra site + SaaS de gestão + implantação. Não transformar a apresentação aos sócios em documentação técnica. O SaaS completo ainda será construído. Não apresentar planejamento como funcionalidade pronta.
+
+## Início de cada tarefa
+1. Leia README.md, AGENTS.md, docs/ESTADO.md e a tarefa correspondente.
+2. Confirme `git status` e a branch atual; preserve alterações de outras pessoas.
+3. Atualize sua main com `git switch main` e `git pull --ff-only` quando o trabalho local permitir. Crie `feat/Txxx-descricao`, `fix/Txxx-descricao` ou `docs/Txxx-descricao`.
+4. Registre responsável e estado da tarefa. Não iniciar trabalho concorrente nos mesmos arquivos sem combinar.
+
+## Durante o trabalho
+- Menor mudança completa que atenda ao aceite. Evite refatorações sem relação com a tarefa.
+- Uma tarefa por branch. Evite que Codex e Claude editem simultaneamente a mesma pasta de trabalho; use cópias ou worktrees separadas.
+- Documentos versionados são a memória comum. Registre decisões, pendências e validação; não é necessário copiar conversas inteiras.
+- Não sobrescrever alterações, reescrever histórico de outra pessoa ou usar push forçado em main.
+- Não alterar autenticação, regras globais de agentes ou aprovação. Não enviar mensagens reais nem efetuar cobranças durante testes.
+- Credenciais e bancos reais ficam fora do Git. Preserve especialmente `%APPDATA%/Sitelead/credentials`.
+- Ferramentas em `tools/` são checkouts externos independentes e ignorados pelo Git principal. Não editar seus lockfiles ou instalar serviços de produção como efeito colateral.
+- Atualização de ferramenta exige mudança explícita em tools/manifest.json e validação proporcional. O sincronizador preserva pastas existentes divergentes ou modificadas.
+
+## Antes de encerrar
+1. Rode `npm run check`; para alteração no fluxo desktop, rode também `npm run test:e2e` após build.
+2. Alteração visual: conferir interface e incluir captura sem dados reais. Não declarar teste não executado.
+3. Revise `git diff` e os arquivos incluídos; adicione arquivos conscientemente.
+4. Commit com problema/resultado claros, push da branch e PR com validação e limitações.
+5. O outro sócio revisa antes de integrar em main. Até configurar proteção no GitHub, isso é um acordo de trabalho, não uma restrição automática.
+6. Atualize tarefa, estado e decisões relevantes. Deixe o próximo passo explícito.
+
+## Comunicação
+Cada um usa suas contas do Codex, Claude e GitHub. Sincronização ocorre via commits, pull requests e documentos. Dados locais de clientes, sessões, custos de provedores e histórico de chat não são compartilhados automaticamente.

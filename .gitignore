@@ -1,0 +1,39 @@
+# Arquivos locais e segredos
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+.runtime/
+.local-tools/
+node_modules/
+**/node_modules/
+**/.venv/
+**/__pycache__/
+*.log
+*.pem
+*.key
+*.pfx
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+credentials/
+**/credentials/
+.DS_Store
+Thumbs.db
+
+# Checkouts externos reproduzidos por tools/manifest.json
+/tools/*/
+
+# Artefatos de compilação e testes
+/app/dist/
+/app/release/
+/app/test-results/
+/app/playwright-report/
+/docs/projeto-web/dist/
+/docs/projeto-web/.openai/
+/coverage/

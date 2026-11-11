@@ -1,0 +1,75 @@
+# Preparacao do Sitelead
+
+Data: 2026-10-30.
+
+## Fontes
+
+- ChatDev: https://github.com/OpenBMB/ChatDev
+- Revisao instalada: 464a681ba7bda869db97a50c5fa707c9a0fb57a0.
+- Local: tools/ChatDev (checkout Git independente).
+- Vibe Coding Toolkit: https://github.com/soumatheusgomes/vibe-coding-toolkit
+- Revisao consultada: 21b71b68679c11184f49c23168852014bf6dde8b.
+- Copia de referencia: pasta temporaria do Windows, sitelead-vibe-toolkit-21b71b6. Nao faz parte do produto; pode ser recuperada pelo commit.
+- Roteiro: docs/prompts/11-next-project-bootstrap.md nessa revisao.
+
+## Instalacao e evidencia
+
+- Node.js v24.16.0; Python 3.12.10.
+- Backend: uv sync --frozen --python 3.12; 151 pacotes instalados em tools/ChatDev/.venv.
+- Frontend: npm ci --no-fund --no-audit; 167 pacotes instalados.
+- npm run build: aprovado (Vite 7.3.0).
+- Validacao do YAML ChatDev_v1 via python -m check.check: retorno zero.
+- pytest tests/test_server_main_reload.py tests/test_code_execution_security.py -q: 76 passed, 1 skipped.
+- Aviso upstream de compatibilidade entre requests e versoes de chardet/urllib3; nao impediu os checks. Lockfiles oficiais preservados.
+- Backend: http://127.0.0.1:6400/health respondeu healthy.
+- Frontend: http://127.0.0.1:5173 respondeu HTTP 200.
+- Start-ChatDev.ps1: inicializacao real verificada; usa apenas loopback e registra logs em .runtime.
+
+## Limites
+
+A verificacao visual no navegador integrado falhou duas vezes porque o processo de automacao encerrou; isso nao comprova o layout do painel. Nao houve execucao de agentes com modelo real, cobranca de API, publicacao nem teste funcional do produto.
+A chave do provedor ficou vazia. Execucao de codigo permanece desativada por padrao upstream. Configurar modelo/provedor e isolamento precede o uso real do fluxo de desenvolvimento.
+O briefing do produto foi recuperado; o bootstrap completo do Toolkit, matriz de capacidades e skills de projeto permanecem pendentes.
+
+## Fluxos importados
+
+O script oficial tools/sync_vuegraphs.py concluiu a importacao de todos os YAMLs da raiz de yaml_instance sem falhas reportadas. O fluxo ChatDev_v1 foi recuperado pelo proxy do frontend em /api/vuegraphs/ChatDev_v1 (38183 caracteres), confirmando a comunicacao entre interface e backend. git status --short no checkout ChatDev retornou vazio apos a instalacao.
+
+
+
+## Aplicativo desktop — 31/10/2026
+
+Criados os pontos de entrada Electron, interface local e ponte IPC, com cadastro e edição de leads, conceitos de demonstração e propostas para revisão. SQLite fica no diretório userData do Electron.
+
+Verificações executadas: `npm run build`, `npm test` (1 teste) e `npm run test:e2e` (1 teste). O teste E2E abriu a janela, cadastrou e editou um lead, gerou demonstração e proposta, reabriu o aplicativo e verificou a persistência. Foi repetido com o executável Windows empacotado e diretório temporário. `npm run package` gerou instalador NSIS; ele não foi instalado ou assinado.
+
+Integrações externas, automações completas, publicação, PDF, envio de mensagens e execução de agentes não foram validados. O instalador representa uma etapa inicial, não o produto completo.
+
+## Pesquisa e mockup — atualização
+
+Foi implementada a tela experimental Buscar leads com Places Text Search, paginação até três páginas e filtro dos registros sem website cadastrado; a chave informada permanece em memória e os resultados não são persistidos. Não houve consulta real ao Google. Build e testes de unidade passaram (3 testes); teste E2E passou (1 teste), incluindo abertura do mockup de um lead independente. Não houve teste visual manual nem validação do fluxo Google/WhatsApp em produção. O mockup ainda não gera PDF nem aceita os resultados temporários. O briefing original indica https://github.com/rmyndharis/OpenWA, mas o repositório não foi instalado e o conector não foi validado.
+
+## Prévia em tela cheia e PDF
+
+O mockup de leads independentes abre em uma visualização que ocupa a janela e pode ser salvo como PDF pelo Electron. Os testes automatizados exercitam o botão de exportação usando diálogo simulado e confirmam o arquivo PDF; o layout de teste foi renderizado e inspecionado. Resultados e fotos do Google Places não foram integrados ao mockup ou PDF, e não houve consulta real ao Google. O conteúdo visual ainda é ilustrativo e não corresponde a um site publicado.
+
+## Configuração, cadastro e fotos Google — atualização
+
+A chave do Google é salva criptografada pelo safeStorage do Electron, em `%APPDATA%/Sitelead/credentials`, fora do build, sem exibição posterior. A API não exige URLs de termos e privacidade como parâmetros de pesquisa. O cadastro individual e em lote guarda identificadores; dados são recuperados sob demanda e resultados Google ainda não integram as etapas e propostas do CRM independente. A primeira foto disponível pode ser carregada sob demanda em mockup temporário com créditos; o PDF dessa prévia está desabilitado. Testes isolados com credencial fictícia e respostas simuladas verificaram reinício, preservação da chave, cadastro sem duplicatas, atualização e foto, sem consultar ou cobrar o Google. O instalador/atualização entre versões e a API real não foram testados.
+
+## Unificação dos leads
+
+Os identificadores Google previamente registrados são migrados de forma idempotente para leads com as mesmas ações de edição de etapa, demonstração e proposta. Nomes, endereços e fotos retornados pelo Google são carregados temporariamente para exibição; os dados comerciais e as referências locais são persistidos. O mockup desses leads pode gerar PDF com a atribuição. A permissão para uso e exportação das fotos Google e a operação com API real não foram validadas. A migração foi testada com dados isolados antes de abrir o banco do usuário.
+
+## Preparação verificada em 10/11/2026
+Os seis repositórios foram clonados em tools e verificados com origem, HEAD e checkout limpo (docs/tooling-lock.json). @react-pdf/renderer foi instalado como dependência do app e vitest como dependência de desenvolvimento; @playwright/test já existia. npm run build e npm test passaram (4 testes). JavaScript da apresentação passou em node --check; servidor local respondeu HTTP 200 em http://127.0.0.1:3190. Layout ainda não foi validado visualmente no navegador. A publicação externa não concluiu: terminal interativo necessário ao helper Sites retornou acesso negado. Identidade do Site preservada em docs/projeto-web/.openai/hosting.json para retomada. npm relatou 8 vulnerabilidades (7 moderadas e 1 alta); correção não foi aplicada automaticamente. Serviços Supabase/Coolify não foram iniciados nem provisionados.
+
+## Apresentação aos sócios — versão 2
+Refeita para apresentar o negócio, em vez de servir como documentação técnica. Quatro mapas: visão do negócio (19 pontos/27 relações), venda (19/26), operação do cliente (25/37), receita e crescimento (19/28). Conexões mostram estrutura e processos interligados; seleção exibe explicação e relações navegáveis. Inclui problema, oferta, estratégia do PDF, escopo da gestão, segmentos, modelo de receita, implantação e decisões dos sócios. Arquivo portátil: docs/Apresentacao-Socios.html.
+Validação: JavaScript passou em node --check. Playwright com Chrome instalado percorreu os quatro mapas, abriu detalhes e verificou zoom/enquadramento; nenhuma exceção JavaScript e nenhum transbordamento horizontal em 390px. Capturas desktop e mobile salvas em .runtime; mapas desktop inspecionados visualmente. HTTP local respondeu 200 em 127.0.0.1:3190.
+A nova tentativa de publicação conseguiu iniciar o helper Sites, mas write_stdin foi rejeitado pela política: sandbox_approval=false. Nenhuma nova versão externa publicada. Identidade e audiência privada existentes preservadas.
+
+## Colaboração preparada — 11/11/2026
+Criado repositório Git próprio na raiz Sitelead, isolado do repositório da pasta pessoal. README, CLAUDE.md e regras comuns orientam Codex e Claude; quadro inicial, decisões e estado compartilhado em docs. Scripts de setup/check/apresentação/sincronização com versões fixadas, templates de PR/issue e workflow Windows/Node 24 preparados.
+Verificação local: npm run tools:verify aprovou sete checkouts; npm run check aprovou tipos, quatro testes de regras, build e sintaxe da apresentação; npm run test:e2e aprovou quatro testes Electron com dados temporários. O script de publicação usa repositório privado e autenticação por comando, sem alterar configurações globais.
+GitHub CLI 2.103.3 obtido do release oficial cli/cli e SHA-256 comparado com o digest do asset. CLI ainda aguardando login via fluxo de dispositivo; GitHub Actions remoto e convite do sócio não executados neste ponto. O usuário pediu para deixar o convite para quando informar o login.

@@ -1,0 +1,44 @@
+[
+  {
+    "name": "ChatDev",
+    "url": "https://github.com/OpenBMB/ChatDev.git",
+    "commit": "464a681ba7bda869db97a50c5fa707c9a0fb57a0",
+    "role": "Desenvolvimento assistido; ferramenta independente"
+  },
+  {
+    "name": "spec-kit",
+    "url": "https://github.com/github/spec-kit.git",
+    "commit": "f29319d550d1f05404f7184b92e995600ca2293f",
+    "role": "Consulte tools/README.md"
+  },
+  {
+    "name": "react-pdf",
+    "url": "https://github.com/diegomura/react-pdf.git",
+    "commit": "f765c957902eb1f0d15b1571d6f61e5818e8bc50",
+    "role": "Consulte tools/README.md"
+  },
+  {
+    "name": "supabase",
+    "url": "https://github.com/supabase/supabase.git",
+    "commit": "6eb785a8a247e1c3c807188876b68854e09ba20e",
+    "role": "Consulte tools/README.md"
+  },
+  {
+    "name": "playwright",
+    "url": "https://github.com/microsoft/playwright.git",
+    "commit": "b6110e409d2087143d5722fa47b4197f71654734",
+    "role": "Consulte tools/README.md"
+  },
+  {
+    "name": "vitest",
+    "url": "https://github.com/vitest-dev/vitest.git",
+    "commit": "9fd1f22a42337c49414804e2bdb7a7d71bc9cc44",
+    "role": "Consulte tools/README.md"
+  },
+  {
+    "name": "coolify",
+    "url": "https://github.com/coollabsio/coolify.git",
+    "commit": "37aaf6074c309492a42cf7e8ccba23fbc8cc3c58",
+    "role": "Consulte tools/README.md"
+  }
+]
