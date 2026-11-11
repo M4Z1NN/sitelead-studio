@@ -47,3 +47,5 @@ O script não altera pastas existentes divergentes ou sujas. Provedores, modelos
 O script `scripts/publish-github.ps1` usa GitHub CLI autenticado e publica **somente em repositório privado**, preservando o histórico local. Recebe `-Owner`, `-Repository` e, opcionalmente, `-GhPath`. Não convida pessoas automaticamente. Deve ser executado depois de revisar os arquivos do commit inicial.
 
 CI em `.github/workflows/ci.yml`: Node 26.13 no Windows, dependências do lockfile, tipos, testes, build, sintaxe da apresentação e E2E Electron. O workflow só executa no GitHub após publicação; execução local não comprova um run remoto.
+Após publicar, scripts/configure-github.ps1 configura squash/revisão, rótulos e quatro issues iniciais; tenta proteger main com uma aprovação e CI obrigatório. Proteção em repositório privado depende do plano e permissões; falha é reportada, sem fingir que foi aplicada. Nenhum convite é enviado por esses scripts.
+

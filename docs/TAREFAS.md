@@ -13,6 +13,7 @@ Estados: a definir → pronta → em andamento → revisão → concluída. Um r
 | T007 | Especificar arquitetura SaaS e dados | Depende de T003 | A assumir | Empresas isoladas, usuários, permissões, entidades, integrações e decisões registradas. |
 | T008 | Implementar núcleo operacional SaaS | Depende de T006/T007 | A assumir | Login, empresa, catálogo, profissionais, clientes, agenda e atendimento com testes de isolamento e conflito. |
 | T009 | Homologar e preparar produção | Depende de T008 | A assumir | Fluxos críticos, pagamentos quando integrados, backup/restauração e rollback comprovados. |
+| T011 | Avaliar vulnerabilidades das dependências | Pronta | A assumir | Exposição avaliada e atualização compatível validada; sem correção forçada. |
 | T010 | Convidar sócio no GitHub | Aguardando login | Usuário + assistente | Convite enviado somente após receber login e publicação do repositório privado. |
 
 Trabalho paralelo inicial sugerido: uma pessoa em T002; outra em T003. As decisões comerciais de T001 são conjuntas. Cada uma usa branch própria e evita editar os mesmos arquivos sem acordo.
