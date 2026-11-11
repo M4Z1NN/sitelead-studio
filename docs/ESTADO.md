@@ -3,6 +3,8 @@
 ## Produtos
 - Sitelead desktop: existe em app; pesquisa Google e integrações externas ainda têm validações pendentes. Prévia local pode exportar PDF; o modelo comercial completo e padronizado ainda será implementado.
 - SaaS de gestão: planejado, sem aplicação funcional em saas.
+- Fluxograma e mapa funcional separados em `docs/FLUXOGRAMA-SAAS.md`: visão proposta de módulos e jornadas, pendente de revisão dos sócios; não representa funcionalidades implementadas.
+- Verificação dessa documentação: `npm run check` passou em 11/11/2026 (tipos, quatro testes locais, build e sintaxe da apresentação). Os diagramas não foram renderizados visualmente nem houve testes de um SaaS funcional.
 - Apresentação aos sócios: pronta em docs/projeto-web/index.html e cópia portátil docs/Apresentacao-Socios.html.
 
 ## Colaboração preparada
@@ -19,7 +21,7 @@ Publicação: scripts/publish-github.ps1. A CLI está disponível localmente em 
 Convite do sócio: intencionalmente por último; aguardando o usuário informar seu login.
 
 ## Próximo trabalho de produto
-T001 (decisão dos sócios), T002 (especificar o PDF) e T003 (jornada do SaaS). Evitar desenvolver o SaaS completo antes de validar o piloto.
+T001 (decisão dos sócios), T002 (especificar o PDF) e revisão de T003 (jornada do SaaS). Evitar desenvolver o SaaS completo antes de validar o piloto.
 
 ## Limites conhecidos
 Credenciais e bases reais são locais e não compartilhadas. Publicação da apresentação por Sites ficou bloqueada pela política do terminal; o HTML portátil pode ser enviado ao sócio. O audit anterior relatou dependências vulneráveis, a tratar em tarefa específica sem correção forçada ou quebra silenciosa.

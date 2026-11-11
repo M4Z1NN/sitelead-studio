@@ -6,7 +6,7 @@ Estados: a definir → pronta → em andamento → revisão → concluída. Um r
 | --- | --- | --- | --- | --- |
 | T001 | Escolher segmento e perfil do piloto | A definir | Sócios | Perfil, rotina e hipóteses de demanda documentados; sem promessas de produto pronto. |
 | T002 | Especificar PDF comercial padrão | Pronta | A assumir | Estrutura por segmento, dados de marca, blocos, revisão e versionamento definidos. |
-| T003 | Desenhar jornada do SaaS | Pronta | A assumir | Fluxo do cliente e do gestor com regras de agenda, recursos, atendimento e caixa; alinhado à apresentação. |
+| T003 | Desenhar jornada do SaaS | Revisão | Codex | Fluxo do cliente e do gestor com regras de agenda, recursos, atendimento e caixa; alinhado à apresentação. Proposta em `docs/FLUXOGRAMA-SAAS.md`, pendente de revisão dos sócios. |
 | T004 | Implementar kit de marca no Sitelead | Depende de T002 | A assumir | Campos e validações; credenciais e dados locais preservados. |
 | T005 | Implementar PDF comercial com React-pdf | Depende de T002/T004 | A assumir | PDF real, acentos, nomes longos, imagens ausentes, paginação e versão testados. |
 | T006 | Validar demanda e proposta com piloto | Depende de T001/T002 | Sócios | Registrar feedback e decisão de avançar/ajustar. |
