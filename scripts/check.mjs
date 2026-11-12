@@ -12,6 +12,8 @@ for (const args of [['run', 'typecheck'], ['test'], ['run', 'build']]) {
   if (result.error || result.status !== 0) { console.error(result.error?.message || 'Verificação falhou.'); process.exit(result.status || 1); }
 }
 const html = readFileSync(new URL('../docs/projeto-web/index.html', import.meta.url), 'utf8');
+const saas = spawnSync(process.execPath, ['--test', 'saas/tests/api.test.mjs'], { cwd: root, stdio: 'inherit' });
+if (saas.error || saas.status !== 0) { console.error(saas.error?.message || 'Verificação SaaS falhou.'); process.exit(saas.status || 1); }
 const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
 for (const [, source] of scripts) new vm.Script(source);
-console.log(`Checks concluídos: aplicação e sintaxe de ${scripts.length} script(s) da apresentação. E2E: npm run test:e2e.`);
+console.log(`Checks concluídos: desktop, API SaaS local e sintaxe de ${scripts.length} script(s) da apresentação. E2E desktop: npm run test:e2e.`);

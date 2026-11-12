@@ -1,6 +1,6 @@
 # Nova direção: Sitelead + SaaS de beleza e estética
 
-Definida em 10/11/2026. Esta direção substitui a geração individual de sites como objetivo principal do Sitelead. O aplicativo existente continua sendo a base comercial; o SaaS ainda será construído.
+Definida em 10/11/2026. Esta direção substitui a geração individual de sites como objetivo principal do Sitelead. O aplicativo existente continua sendo a base comercial. Em 12/11/2026, o prompt multissegmento ampliou a visão e iniciou o backend local em saas. Especificação vigente: SAAS_PRODUCT_SPEC.md; roadmap: IMPLEMENTATION_ROADMAP.md. A visão histórica abaixo não representa módulos implementados.
 
 ## Produtos
 - Sitelead: pesquisa, qualificação, CRM, identidade visual, modelo PDF padrão por segmento, geração versionada, revisão e acompanhamento da proposta.

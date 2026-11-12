@@ -1,5 +1,49 @@
 # Preparacao do Sitelead
 
+## Fundação SaaS multissegmento — 12/11/2026
+
+Prompt externo lido: D:\Videos\PROMPT_CODEX_SAAS_MULTISSEGMENTO.md; hash e
+auditoria em PROJECT_AUDIT.md. Main local não recebeu atualização remota: o
+git pull --ff-only não respondeu e foi interrompido. Branch
+feat/T013-nucleo-saas criada; git merge --ff-only chore/shared-agent-skills
+incorporou os commits locais anteriores até b152de8 sem reescrever histórico.
+
+Comandos executados com Node v26.13.0:
+
+- `npm run saas:test`: PowerShell bloqueou npm.ps1 pela política existente.
+  Usado npm.cmd, sem alterar política global.
+- `npm.cmd run saas:test`: 11 testes aprovados após corrigir um teste de Host
+  (fetch não encaminhava o Host definido; passou a usar node:http) e garantir
+  resposta 413 para payload grande sem destruir o socket durante a leitura.
+- `npm.cmd run check`: primeira execução teve tipos/4 testes desktop aprovados,
+  mas Vite/esbuild falhou por acesso negado a diretório ancestral no sandbox.
+  Repetido fora do sandbox: tipos, 4 testes desktop, build Electron/Vite,
+  11 cenários SaaS e sintaxe da apresentação aprovados. Avisos de comentários
+  PURE do Zod/Rollup não impediram o build; nenhuma dependência alterada.
+- `npm.cmd run test:e2e`: 4 testes Electron aprovados após build, com perfis
+  temporários e respostas Google simuladas. Cadastro/persistência, PDFs,
+  chave fictícia criptografada e migração de referências anteriores exercitados.
+- `git diff --check`: sem erros de whitespace; avisos de normalização CRLF/LF.
+
+API testada por HTTP real de loopback com bancos temporários: login/logout,
+expiração, contas/vínculos inativos, papéis, isolamento de empresa/IDs/FKs,
+jornada/fuso/intervalos, preparação/limpeza, reserva/reagendamento/cancelamento,
+versão e rollback, auditoria, validação/limites e persistência/migração.
+Uma disputa usou conexões independentes em dois workers; outra fez oito
+requisições simultâneas e obteve uma confirmação e sete conflitos.
+
+Sem interface SaaS ou revisão visual nova, sem E2E SaaS no navegador, ensaio de
+carga, PostgreSQL/RLS, backup/restauração, API externa, inferência IA, mensagem,
+cobrança ou deploy. Credenciais/banco reais Electron, lockfiles e tools intactos.
+Backend local não homologa produto comercial. Próximos passos no roadmap.
+
+Publicação: commit 210263f enviado por git push -u origin feat/T013-nucleo-saas,
+usando helper GitHub CLI somente por comando. Visibilidade PRIVATE confirmada.
+API GitHub confirmou main remota ainda em 73c23cb e PR #1 aberto. PR #2 criado
+em rascunho pela integração GitHub, base chore/shared-agent-skills; diff de 21
+arquivos restrito ao incremento. Não houve merge ou convite do sócio. CI remota
+não foi considerada aprovada apenas porque os testes locais passaram.
+
 Data: 2026-10-30.
 
 ## Fontes

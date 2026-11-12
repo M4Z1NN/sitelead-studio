@@ -12,6 +12,11 @@ Repositório privado compartilhado, branches por tarefa, PRs revisados pelo outr
 ## D004 — Fontes externas por manifesto (aceita)
 Checkouts independentes em tools, ignorados pelo repositório principal, com URL e commit fixados em tools/manifest.json. Não copiar dependências instaladas para o Git.
 
+## D005 — Fundação local multissegmento (implementada; revisão pendente)
+Em 12/11/2026 o usuário autorizou seguir o prompt D:\Videos\PROMPT_CODEX_SAAS_MULTISSEGMENTO.md. Isso permite iniciar a fundação antes do piloto, mantendo T001/T006 em aberto. O escopo passa a incluir outras famílias de serviços, sem presumir módulos clínicos prontos.
+
+Sitelead permanece em app; API operacional local em saas, Node 26 e SQLite próprio, sem dependência ou serviço novo. SQLite é etapa verificável local, não decisão de banco de produção. Não compartilhar dados/credenciais Electron nem converter leads em pacientes. Não criar tabelas vazias para aparentar funcionalidades. Produção, identidade gerenciada, RLS e requisitos regulatórios serão decididos/validados nas etapas próprias. Referências: ARCHITECTURE.md, DATABASE_DESIGN.md e IMPLEMENTATION_ROADMAP.md.
+
 ## Em aberto
 - Nome comercial definitivo do SaaS.
 - Segmento e região do piloto.

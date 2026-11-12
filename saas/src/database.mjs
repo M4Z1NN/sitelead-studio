@@ -1,0 +1,112 @@
+import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+// Banco próprio do SaaS. Nunca abrir o banco ou o diretório de credenciais Electron.
+export function openDatabase(file) {
+  if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
+  const db = new DatabaseSync(file);
+  db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;');
+  const version = db.prepare('PRAGMA user_version').get().user_version;
+  if (version > 1) { db.close(); throw new Error('Versão de banco não suportada.'); }
+  if (version === 0) {
+    db.exec(`BEGIN IMMEDIATE;
+      CREATE TABLE users (
+        id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
+        active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1))
+      ) STRICT;
+      CREATE TABLE organizations (
+        id TEXT PRIMARY KEY, name TEXT NOT NULL, segment TEXT NOT NULL,
+        timezone TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1))
+      ) STRICT;
+      CREATE TABLE memberships (
+        organization_id TEXT NOT NULL REFERENCES organizations(id),
+        user_id TEXT NOT NULL REFERENCES users(id),
+        role TEXT NOT NULL CHECK(role IN ('owner','manager','receptionist','professional','finance')),
+        active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)),
+        PRIMARY KEY(organization_id,user_id)
+      ) STRICT;
+      CREATE TABLE sessions (
+        token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), expires_at INTEGER NOT NULL
+      ) STRICT;
+      CREATE INDEX sessions_user ON sessions(user_id);
+      CREATE INDEX sessions_expiry ON sessions(expires_at);
+      CREATE TABLE units (
+        organization_id TEXT NOT NULL REFERENCES organizations(id), id TEXT NOT NULL,
+        name TEXT NOT NULL, PRIMARY KEY(organization_id,id)
+      ) STRICT;
+      CREATE TABLE customers (
+        organization_id TEXT NOT NULL REFERENCES organizations(id), id TEXT NOT NULL,
+        name TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '', PRIMARY KEY(organization_id,id)
+      ) STRICT;
+      CREATE TABLE services (
+        organization_id TEXT NOT NULL REFERENCES organizations(id), id TEXT NOT NULL, name TEXT NOT NULL,
+        duration_minutes INTEGER NOT NULL CHECK(duration_minutes BETWEEN 5 AND 480),
+        preparation_minutes INTEGER NOT NULL CHECK(preparation_minutes BETWEEN 0 AND 120),
+        cleanup_minutes INTEGER NOT NULL CHECK(cleanup_minutes BETWEEN 0 AND 120),
+        price_cents INTEGER NOT NULL CHECK(price_cents BETWEEN 0 AND 100000000),
+        PRIMARY KEY(organization_id,id)
+      ) STRICT;
+      CREATE TABLE professionals (
+        organization_id TEXT NOT NULL REFERENCES organizations(id), id TEXT NOT NULL,
+        unit_id TEXT NOT NULL, name TEXT NOT NULL, hours TEXT NOT NULL CHECK(json_valid(hours)),
+        PRIMARY KEY(organization_id,id),
+        FOREIGN KEY(organization_id,unit_id) REFERENCES units(organization_id,id)
+      ) STRICT;
+      CREATE TABLE professional_services (
+        organization_id TEXT NOT NULL, professional_id TEXT NOT NULL, service_id TEXT NOT NULL,
+        PRIMARY KEY(organization_id,professional_id,service_id),
+        FOREIGN KEY(organization_id,professional_id) REFERENCES professionals(organization_id,id),
+        FOREIGN KEY(organization_id,service_id) REFERENCES services(organization_id,id)
+      ) STRICT;
+      CREATE TABLE appointments (
+        organization_id TEXT NOT NULL REFERENCES organizations(id), id TEXT NOT NULL,
+        unit_id TEXT NOT NULL, customer_id TEXT NOT NULL, professional_id TEXT NOT NULL, service_id TEXT NOT NULL,
+        start_at INTEGER NOT NULL, end_at INTEGER NOT NULL CHECK(end_at>start_at),
+        occupied_start INTEGER NOT NULL CHECK(occupied_start<=start_at),
+        occupied_end INTEGER NOT NULL CHECK(occupied_end>=end_at),
+        price_cents INTEGER NOT NULL CHECK(price_cents>=0),
+        status TEXT NOT NULL CHECK(status IN ('confirmed','cancelled')),
+        version INTEGER NOT NULL DEFAULT 1 CHECK(version>0), PRIMARY KEY(organization_id,id),
+        FOREIGN KEY(organization_id,unit_id) REFERENCES units(organization_id,id),
+        FOREIGN KEY(organization_id,customer_id) REFERENCES customers(organization_id,id),
+        FOREIGN KEY(organization_id,professional_id) REFERENCES professionals(organization_id,id),
+        FOREIGN KEY(organization_id,service_id) REFERENCES services(organization_id,id),
+        FOREIGN KEY(organization_id,professional_id,service_id)
+          REFERENCES professional_services(organization_id,professional_id,service_id)
+      ) STRICT;
+      CREATE INDEX appointments_schedule ON appointments(organization_id,professional_id,occupied_start,occupied_end)
+        WHERE status='confirmed';
+      CREATE TRIGGER appointments_unit_insert BEFORE INSERT ON appointments
+      WHEN NOT EXISTS(SELECT 1 FROM professionals WHERE organization_id=NEW.organization_id AND id=NEW.professional_id AND unit_id=NEW.unit_id)
+      BEGIN SELECT RAISE(ABORT,'professional_unit_mismatch'); END;
+      CREATE TRIGGER appointments_unit_update BEFORE UPDATE ON appointments
+      WHEN NOT EXISTS(SELECT 1 FROM professionals WHERE organization_id=NEW.organization_id AND id=NEW.professional_id AND unit_id=NEW.unit_id)
+      BEGIN SELECT RAISE(ABORT,'professional_unit_mismatch'); END;
+      CREATE TRIGGER appointments_overlap_insert BEFORE INSERT ON appointments
+      WHEN NEW.status='confirmed' AND EXISTS(
+        SELECT 1 FROM appointments WHERE organization_id=NEW.organization_id AND professional_id=NEW.professional_id
+        AND status='confirmed' AND occupied_start<NEW.occupied_end AND occupied_end>NEW.occupied_start)
+      BEGIN SELECT RAISE(ABORT,'appointment_conflict'); END;
+      CREATE TRIGGER appointments_overlap_update BEFORE UPDATE ON appointments
+      WHEN NEW.status='confirmed' AND EXISTS(
+        SELECT 1 FROM appointments WHERE organization_id=NEW.organization_id AND professional_id=NEW.professional_id
+        AND id<>NEW.id AND status='confirmed' AND occupied_start<NEW.occupied_end AND occupied_end>NEW.occupied_start)
+      BEGIN SELECT RAISE(ABORT,'appointment_conflict'); END;
+      CREATE TABLE audit_logs (
+        id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id),
+        actor_id TEXT NOT NULL REFERENCES users(id), action TEXT NOT NULL, entity_id TEXT NOT NULL,
+        created_at INTEGER NOT NULL, metadata TEXT NOT NULL CHECK(json_valid(metadata))
+      ) STRICT;
+      CREATE INDEX audit_organization ON audit_logs(organization_id,created_at);
+      PRAGMA user_version=1;
+      COMMIT;`);
+  }
+  return db;
+}
+
+export function transaction(db, work) {
+  db.exec('BEGIN IMMEDIATE');
+  try { const result = work(); db.exec('COMMIT'); return result; }
+  catch (error) { db.exec('ROLLBACK'); throw error; }
+}
