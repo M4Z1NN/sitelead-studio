@@ -27,3 +27,5 @@ T001 (decisão dos sócios), T002 (especificar o PDF) e revisão de T003 (jornad
 Credenciais e bases reais são locais e não compartilhadas. Publicação da apresentação por Sites ficou bloqueada pela política do terminal; o HTML portátil pode ser enviado ao sócio. O audit anterior relatou dependências vulneráveis, a tratar em tarefa específica sem correção forçada ou quebra silenciosa.
 ## Última validação
 Clone limpo: setup, check, 4 testes de regras, 4 testes de interface e sincronização do Spec Kit passaram com Node 26.13.0. A configuração remota ainda aguarda autenticação; o convite será feito por último.
+
+Quatro skills de apoio incorporadas em .agents/skills para compartilhamento por Git entre Codex e Claude. Publicação remota ainda depende do login pessoal da CLI GitHub.
