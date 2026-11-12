@@ -28,3 +28,6 @@ O briefing aponta https://github.com/rmyndharis/OpenWA. Existe código prelimina
 
 ## Direção revisada — 10/11/2026
 O objetivo atual é prospecção e PDF padrão personalizado com a marca do cliente, apresentando site e SaaS de gestão. O SaaS será um produto web separado, com empresas isoladas e módulos por segmento. O escopo anterior acima registra a implementação existente. Plano vigente: docs/PROJETO-SAAS.md e docs/projeto-web/index.html.
+
+## Fundação multissegmento — 12/11/2026
+SaaS separado ganhou backend local em saas: identidade, empresa, cadastros mínimos e agenda por API. Sitelead comercial preservado. Sem interface SaaS, produção ou módulos clínicos. Especificação: docs/SAAS_PRODUCT_SPEC.md; entrega/pendências: docs/IMPLEMENTATION_ROADMAP.md.

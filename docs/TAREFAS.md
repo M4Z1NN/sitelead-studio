@@ -11,6 +11,7 @@ Estados: a definir → pronta → em andamento → revisão → concluída. Um r
 | T005 | Implementar PDF comercial com React-pdf | Depende de T002/T004 | A assumir | PDF real, acentos, nomes longos, imagens ausentes, paginação e versão testados. |
 | T006 | Validar demanda e proposta com piloto | Depende de T001/T002 | Sócios | Registrar feedback e decisão de avançar/ajustar. |
 | T007 | Especificar arquitetura SaaS e dados | Depende de T003 | A assumir | Empresas isoladas, usuários, permissões, entidades, integrações e decisões registradas. |
+| T013 | Auditar prompt multissegmento e implementar fundação local SaaS | Revisão | Codex | Auditoria, especificação, arquitetura, banco e roadmap; API local empresa/login/cadastros/reserva com isolamento, conflito no banco e testes. Não conclui T008 nem homologa produção. |
 | T008 | Implementar núcleo operacional SaaS | Depende de T006/T007 | A assumir | Login, empresa, catálogo, profissionais, clientes, agenda e atendimento com testes de isolamento e conflito. |
 | T009 | Homologar e preparar produção | Depende de T008 | A assumir | Fluxos críticos, pagamentos quando integrados, backup/restauração e rollback comprovados. |
 | T011 | Avaliar vulnerabilidades das dependências | Pronta | A assumir | Exposição avaliada e atualização compatível validada; sem correção forçada. |

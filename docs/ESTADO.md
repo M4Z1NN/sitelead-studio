@@ -2,7 +2,7 @@
 
 ## Produtos
 - Sitelead desktop: existe em app; pesquisa Google e integrações externas ainda têm validações pendentes. Prévia local pode exportar PDF; o modelo comercial completo e padronizado ainda será implementado.
-- SaaS de gestão: planejado, sem aplicação funcional em saas.
+- SaaS de gestão: primeiro backend local em saas, com empresa, login/logout, vínculos, cadastros mínimos e agenda individual por API. Sem interface web, banco de produção ou integrações externas. Escopo em SAAS_PRODUCT_SPEC.md e IMPLEMENTATION_ROADMAP.md.
 - Fluxograma e mapa funcional separados em `docs/FLUXOGRAMA-SAAS.md`: visão proposta de módulos e jornadas, pendente de revisão dos sócios; não representa funcionalidades implementadas.
 - Verificação dessa documentação: `npm run check` passou em 11/11/2026 (tipos, quatro testes locais, build e sintaxe da apresentação). Os diagramas não foram renderizados visualmente nem houve testes de um SaaS funcional.
 - Apresentação aos sócios: pronta em docs/projeto-web/index.html e cópia portátil docs/Apresentacao-Socios.html.
@@ -21,11 +21,13 @@ Publicação: scripts/publish-github.ps1. A CLI está disponível localmente em 
 Convite do sócio: intencionalmente por último; aguardando o usuário informar seu login.
 
 ## Próximo trabalho de produto
-T001 (decisão dos sócios), T002 (especificar o PDF) e revisão de T003 (jornada do SaaS). Evitar desenvolver o SaaS completo antes de validar o piloto.
+T013 inicia a fundação SaaS por autorização do prompt multissegmento em 12/11/2026. Próximo incremento: decisão de identidade/banco de produção, sessão web, CRUD completo e interface mínima com disponibilidade real. T001/T006 continuam necessários para validar o piloto; T002 e a revisão de T003 permanecem pendentes.
 
 ## Limites conhecidos
 Credenciais e bases reais são locais e não compartilhadas. Publicação da apresentação por Sites ficou bloqueada pela política do terminal; o HTML portátil pode ser enviado ao sócio. O audit anterior relatou dependências vulneráveis, a tratar em tarefa específica sem correção forçada ou quebra silenciosa.
 ## Última validação
+12/11/2026 — T013: npm.cmd run check aprovado (tipos, 4 testes desktop, build, 11 cenários SaaS e sintaxe da apresentação); npm.cmd run test:e2e aprovado (4 Electron com perfis temporários e integrações simuladas). Sem interface/produção SaaS. Comandos e falhas de ambiente em setup.md; roadmap em IMPLEMENTATION_ROADMAP.md.
+
 Clone limpo: setup, check, 4 testes de regras, 4 testes de interface e sincronização do Spec Kit passaram com Node 26.13.0. Autenticação concluída e código enviado ao GitHub; o convite será feito por último.
 
 Quatro skills de apoio incorporadas em .agents/skills para compartilhamento por Git entre Codex e Claude. Branch enviada ao GitHub para revisão por pull request.
