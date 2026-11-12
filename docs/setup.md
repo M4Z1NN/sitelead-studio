@@ -83,3 +83,6 @@ Repositório principal revisado: dependências, ferramentas externas, .env, segr
 
 ## Skills compartilhadas — 11/11/2026
 Copiadas da preparação temporária para .agents/skills: react-best-practices e web-design-guidelines (vercel-labs/agent-skills), supabase-postgres-best-practices (supabase/agent-skills) e webapp-testing (anthropics/skills). AGENTS.md orienta uso pelos dois agentes; CLAUDE.md já remete a AGENTS.md. npm run tools:verify aprovou sete checkouts e npm run check aprovou tipos, quatro testes, build e sintaxe da apresentação. Login GitHub CLI iniciado; publicação remota ainda pendente.
+
+## Publicação GitHub — 11/11/2026
+CLI autenticada como M4Z1NN. Repositório privado sitelead-studio criado; main, docs/T003-fluxograma-saas e chore/shared-agent-skills enviadas. Visibilidade PRIVATE confirmada pela API. GitHub Actions iniciado; resultado remoto ainda em andamento. Nenhum convite enviado.

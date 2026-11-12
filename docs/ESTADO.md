@@ -16,7 +16,7 @@
 - Modelos de PR/issue e quadro inicial em docs/TAREFAS.md.
 
 ## GitHub
-Destino planejado: https://github.com/M4Z1NN/sitelead-studio (privado). Este endereço só deve ser usado após confirmação da publicação.
+Publicado e verificado em 11/11/2026: https://github.com/M4Z1NN/sitelead-studio (privado). main e as branches docs/T003-fluxograma-saas e chore/shared-agent-skills enviadas.
 Publicação: scripts/publish-github.ps1. A CLI está disponível localmente em .local-tools/gh/bin/gh.exe; essa pasta não entra no Git. Login no terminal é separado da conexão do aplicativo.
 Convite do sócio: intencionalmente por último; aguardando o usuário informar seu login.
 
@@ -26,6 +26,7 @@ T001 (decisão dos sócios), T002 (especificar o PDF) e revisão de T003 (jornad
 ## Limites conhecidos
 Credenciais e bases reais são locais e não compartilhadas. Publicação da apresentação por Sites ficou bloqueada pela política do terminal; o HTML portátil pode ser enviado ao sócio. O audit anterior relatou dependências vulneráveis, a tratar em tarefa específica sem correção forçada ou quebra silenciosa.
 ## Última validação
-Clone limpo: setup, check, 4 testes de regras, 4 testes de interface e sincronização do Spec Kit passaram com Node 26.13.0. A configuração remota ainda aguarda autenticação; o convite será feito por último.
+Clone limpo: setup, check, 4 testes de regras, 4 testes de interface e sincronização do Spec Kit passaram com Node 26.13.0. Autenticação concluída e código enviado ao GitHub; o convite será feito por último.
 
-Quatro skills de apoio incorporadas em .agents/skills para compartilhamento por Git entre Codex e Claude. Publicação remota ainda depende do login pessoal da CLI GitHub.
+Quatro skills de apoio incorporadas em .agents/skills para compartilhamento por Git entre Codex e Claude. Branch enviada ao GitHub para revisão por pull request.
+
