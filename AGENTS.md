@@ -14,3 +14,5 @@ Leia e siga docs/REGRAS-COMUNS.md. Consulte docs/ESTADO.md, docs/TAREFAS.md e do
 
 ## Skills compartilhadas do projeto
 As quatro skills em `.agents/skills/` fazem parte do repositório. Codex e Claude devem consultar o SKILL.md correspondente ao escopo: react-best-practices (React), web-design-guidelines (interface), supabase-postgres-best-practices (PostgreSQL/Supabase) e webapp-testing (testes web). Leia apenas as referências necessárias. O app atual usa SQLite; as orientações PostgreSQL se aplicam ao futuro SaaS quando essa tecnologia for adotada. Nenhuma dessas skills instala ou provisiona serviços.
+
+Entradas de descoberta para Claude Code ficam em .claude/skills e encaminham à fonte canônica acima. As diretrizes de interface usam uma cópia versionada com origem e hash; os testes seguem Playwright/TypeScript e o lançamento Electron existente.

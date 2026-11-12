@@ -1,96 +1,27 @@
 ---
 name: webapp-testing
-description: Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI behavior, capturing browser screenshots, and viewing browser logs.
+description: Testar fluxos do Sitelead Electron e páginas locais com Playwright/TypeScript, dados temporários, capturas e diagnóstico de falhas de interface.
 license: Complete terms in LICENSE.txt
 ---
 
-# Web Application Testing
+# Testes de interface do Sitelead
 
-To test local web applications, write native Python Playwright scripts.
+Use o Playwright/TypeScript já instalado em app; consulte app/playwright.config.ts e app/e2e antes de criar testes. Da raiz, npm run build seguido de npm run test:e2e executa a suíte Electron existente. npm run check cobre tipos, testes locais, build e sintaxe da apresentação; não executa E2E.
 
-**Helper Scripts Available**:
-- `scripts/with_server.py` - Manages server lifecycle (supports multiple servers)
+## Electron
 
-**Always run scripts with `--help` first** to see usage. DO NOT read the source until you try running the script first and find that a customized solution is abslutely necessary. These scripts can be very large and thus pollute your context window. They exist to be called directly as black-box scripts rather than ingested into your context window.
+Reutilize o lançamento e encerramento usados em app/e2e. Os testes existentes iniciam Electron com diretório de dados temporário e conectam via CDP. Preserve esse isolamento; não use o perfil real nem a pasta de credenciais do usuário. Exercite a interface e a ponte IPC pelos fluxos reais, com respostas externas simuladas. Não envie mensagens, faça consultas cobradas ou use dados reais como efeito colateral.
 
-## Decision Tree: Choosing Your Approach
+## Páginas e apresentação
 
-```
-User task → Is it static HTML?
-    ├─ Yes → Read HTML file directly to identify selectors
-    │         ├─ Success → Write Playwright script using selectors
-    │         └─ Fails/Incomplete → Treat as dynamic (below)
-    │
-    └─ No (dynamic webapp) → Is the server already running?
-        ├─ No → Run: python scripts/with_server.py --help
-        │        Then use the helper + write simplified Playwright script
-        │
-        └─ Yes → Reconnaissance-then-action:
-            1. Navigate and wait for networkidle
-            2. Take screenshot or inspect DOM
-            3. Identify selectors from rendered state
-            4. Execute actions with discovered selectors
-```
+Use Playwright/TypeScript para páginas HTTP locais e a apresentação. Se necessário, inicie npm run presentation e aguarde uma resposta HTTP e um elemento que identifique a tela pronta. Encerre apenas os processos iniciados pela própria tarefa. O servidor web não substitui o processo Electron nos testes desktop.
 
-## Example: Using with_server.py
+## Esperas e evidências
 
-To start a server, run `--help` first, then use the helper:
+Prefira getByRole/getByLabel e asserções com repetição automática, por exemplo await expect(page.getByRole('heading', { name: 'Buscar leads' })).toBeVisible(). Espere a resposta ou condição específica quando o teste depender dela. Não use networkidle ou waitForTimeout como critério geral de prontidão: silêncio de rede não comprova interface pronta e pode nunca ocorrer.
 
-**Single server:**
-```bash
-python scripts/with_server.py --server "npm run dev" --port 5173 -- python your_automation.py
-```
+Verifique resultados observáveis: persistência após reiniciar, ausência de duplicatas, erro exibido e PDF realmente criado, conforme o fluxo alterado. Capturas usam dados fictícios e ficam em .runtime ou nos diretórios de resultados ignorados. Diferencie testes simulados, inspeção visual e validação de serviços reais. Feche páginas, contextos e processos em finally/teardown.
 
-**Multiple servers (e.g., backend + frontend):**
-```bash
-python scripts/with_server.py \
-  --server "cd backend && python server.py" --port 3000 \
-  --server "cd frontend && npm run dev" --port 5173 \
-  -- python your_automation.py
-```
+Os exemplos Python em examples e scripts/with_server.py são referências opcionais para tarefas isoladas que realmente precisem de Python; não são o caminho padrão nem exigem instalar outra cadeia de dependências. Se usar o helper, execute --help primeiro.
 
-To create an automation script, include only Playwright logic (servers are managed automatically):
-```python
-from playwright.sync_api import sync_playwright
-
-with sync_playwright() as p:
-    browser = p.chromium.launch(headless=True) # Always launch chromium in headless mode
-    page = browser.new_page()
-    page.goto('http://localhost:5173') # Server already running and ready
-    page.wait_for_load_state('networkidle') # CRITICAL: Wait for JS to execute
-    # ... your automation logic
-    browser.close()
-```
-
-## Reconnaissance-Then-Action Pattern
-
-1. **Inspect rendered DOM**:
-   ```python
-   page.screenshot(path='/tmp/inspect.png', full_page=True)
-   content = page.content()
-   page.locator('button').all()
-   ```
-
-2. **Identify selectors** from inspection results
-
-3. **Execute actions** using discovered selectors
-
-## Common Pitfall
-
-❌ **Don't** inspect the DOM before waiting for `networkidle` on dynamic apps
-✅ **Do** wait for `page.wait_for_load_state('networkidle')` before inspection
-
-## Best Practices
-
-- **Use bundled scripts as black boxes** - To accomplish a task, consider whether one of the scripts available in `scripts/` can help. These scripts handle common, complex workflows reliably without cluttering the context window. Use `--help` to see usage, then invoke directly.
-- Use `sync_playwright()` for synchronous scripts
-- Always close the browser when done
-- Use descriptive selectors: `text=`, `role=`, CSS selectors, or IDs
-- Add appropriate waits: `page.wait_for_selector()` or `page.wait_for_timeout()`
-
-## Reference Files
-
-- **examples/** - Examples showing common patterns:
-  - `element_discovery.py` - Discovering buttons, links, and inputs on a page
-  - `static_html_automation.py` - Using file:// URLs for local HTML
-  - `console_logging.py` - Capturing console logs during automation
+Referência técnica: https://playwright.dev/docs/api/class-page#page-wait-for-load-state

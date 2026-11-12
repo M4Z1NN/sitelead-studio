@@ -1,5 +1,5 @@
 ---
-name: vercel-react-best-practices
+name: react-best-practices
 description: React and Next.js performance optimization guidelines from Vercel Engineering. This skill should be used when writing, reviewing, or refactoring React/Next.js code to ensure optimal performance patterns. Triggers on tasks involving React components, Next.js pages, data fetching, bundle optimization, or performance improvements.
 license: MIT
 metadata:
@@ -11,6 +11,11 @@ metadata:
 
 Comprehensive performance optimization guide for React and Next.js applications, maintained by Vercel. Contains 70 rules across 8 categories, prioritized by impact to guide automated refactoring and code generation.
 
+## Aplicação no Sitelead
+
+O aplicativo atual usa React, Vite e Electron; confirme as versões em app/package.json e no lockfile. Aplique as regras de componentes, efeitos, listas, imports e JavaScript quando relevantes ao problema. Meça antes de introduzir otimizações complexas.
+
+Exemplos de Next.js, RSC, SSR, server actions, next/dynamic e caches de servidor só se aplicam se o produto alvo realmente usar essas tecnologias. No renderer atual, use React.lazy/import() quando houver benefício comprovado; não adicione Next.js, SWR ou better-all apenas para seguir um exemplo. Não contorne o preload/IPC nem exponha Node.js ou credenciais ao renderer. Consulte somente os arquivos rules necessários; o AGENTS.md desta skill é uma referência compilada, não substitui as regras da raiz do projeto.
 ## When to Apply
 
 Reference these guidelines when:

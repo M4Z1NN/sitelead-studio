@@ -1,39 +1,15 @@
 ---
 name: web-design-guidelines
-description: Review UI code for Web Interface Guidelines compliance. Use when asked to "review my UI", "check accessibility", "audit design", "review UX", or "check my site against best practices".
+description: Revisar interface, acessibilidade e experiência do Sitelead ou da apresentação usando critérios versionados de interface web.
 metadata:
   author: vercel
-  version: "1.0.0"
-  argument-hint: <file-or-pattern>
+  version: "1.0.0-sitelead.1"
 ---
 
-# Web Interface Guidelines
+# Revisão de interface do Sitelead
 
-Review files for compliance with Web Interface Guidelines.
+Use a cópia local [Web Interface Guidelines](references/web-interface-guidelines.md). Origem, commit e SHA-256 estão em [source.json](references/source.json). Não substitua os critérios por uma versão remota durante uma revisão; uma atualização deve ser uma alteração explícita, com diff e nova origem registrada.
 
-## How It Works
+Identifique os arquivos relevantes pela tarefa e pela estrutura do projeto; pergunte apenas se houver ambiguidade material. Leia o código, aplique os critérios pertinentes à interface Electron ou à apresentação e inspecione a interface renderizada quando isso for necessário para confirmar um achado. Regras de roteamento web/SSR não se aplicam automaticamente ao desktop.
 
-1. Fetch the latest guidelines from the source URL below
-2. Read the specified files (or prompt user for files/pattern)
-3. Check against all rules in the fetched guidelines
-4. Output findings in the terse `file:line` format
-
-## Guidelines Source
-
-Fetch fresh guidelines before each review:
-
-```
-https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md
-```
-
-Use WebFetch to retrieve the latest rules. The fetched content contains all the rules and output format instructions.
-
-## Usage
-
-When a user provides a file or pattern argument:
-1. Fetch guidelines from the source URL above
-2. Read the specified files
-3. Apply all rules from the fetched guidelines
-4. Output findings using the format specified in the guidelines
-
-If no files specified, ask the user which files to review.
+Relate problemas concretos com gravidade, arquivo:linha, impacto e correção sugerida. Diferencie achados confirmados de verificações que não foi possível executar. Regras e formato da raiz do projeto prevalecem sobre o formato da referência. Use dados fictícios em capturas e registre a revisão utilizada.

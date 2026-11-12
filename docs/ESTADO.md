@@ -30,3 +30,5 @@ Clone limpo: setup, check, 4 testes de regras, 4 testes de interface e sincroniz
 
 Quatro skills de apoio incorporadas em .agents/skills para compartilhamento por Git entre Codex e Claude. Branch enviada ao GitHub para revisão por pull request.
 
+
+Skills revisadas: entradas de descoberta em .claude/skills apontam para .agents/skills; React limitado à stack presente, PostgreSQL restrito ao SaaS quando adotado, testes orientados ao Playwright/TypeScript/Electron existente. Regras de interface locais com commit/hash registrados. Validação estrutural das oito entradas, links canônicos, hash e npm run check aprovados. Descoberta em sessão real do Claude ainda não foi testada.

@@ -86,3 +86,6 @@ Copiadas da preparação temporária para .agents/skills: react-best-practices e
 
 ## Publicação GitHub — 11/11/2026
 CLI autenticada como M4Z1NN. Repositório privado sitelead-studio criado; main, docs/T003-fluxograma-saas e chore/shared-agent-skills enviadas. Visibilidade PRIVATE confirmada pela API. GitHub Actions iniciado; resultado remoto ainda em andamento. Nenhum convite enviado.
+
+## Revisão das quatro skills — 11/11/2026
+Skill-creator quick_validate.py aprovou quatro skills canônicas e quatro entradas Claude; destinos dos links e SHA-256 da cópia de regras Vercel conferidos. npm run check passou (tipos, quatro testes, build, sintaxe da apresentação). Nenhuma alteração no código do app nem execução de E2E nesta revisão. Claude Code não foi iniciado; descoberta validada por estrutura documentada, sem afirmar teste comportamental real.

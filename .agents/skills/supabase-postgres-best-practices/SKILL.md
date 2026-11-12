@@ -14,6 +14,10 @@ metadata:
 
 Comprehensive performance optimization guide for Postgres, maintained by Supabase. Contains rules across 8 categories, prioritized by impact to guide automated query optimization and schema design.
 
+## Aplicação no Sitelead
+
+O app atual usa SQLite. Use esta skill apenas em trabalho explicitamente direcionado a PostgreSQL/Supabase, como o futuro SaaS se essa arquitetura for adotada. Não converta consultas SQLite, introduza migração de banco ou provisione serviços por causa desta skill. Em um SaaS multiempresa, valide isolamento entre empresas e perfis com testes de acesso permitido e negado; regras de RLS não substituem a autorização da aplicação.
+
 ## When to Apply
 
 Reference these guidelines when:
