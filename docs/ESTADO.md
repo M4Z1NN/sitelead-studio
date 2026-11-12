@@ -16,6 +16,8 @@
 - Modelos de PR/issue e quadro inicial em docs/TAREFAS.md.
 
 ## GitHub
+T013 publicada na branch feat/T013-nucleo-saas, PR em rascunho #2: https://github.com/M4Z1NN/sitelead-studio/pull/2. Base temporária chore/shared-agent-skills para manter o diff restrito; depende da revisão/integração do PR #1. Depois direcionar #2 para main, sem integração automática.
+
 Publicado e verificado em 11/11/2026: https://github.com/M4Z1NN/sitelead-studio (privado). main e as branches docs/T003-fluxograma-saas e chore/shared-agent-skills enviadas.
 Publicação: scripts/publish-github.ps1. A CLI está disponível localmente em .local-tools/gh/bin/gh.exe; essa pasta não entra no Git. Login no terminal é separado da conexão do aplicativo.
 Convite do sócio: intencionalmente por último; aguardando o usuário informar seu login.

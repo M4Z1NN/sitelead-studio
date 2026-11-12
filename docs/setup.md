@@ -37,6 +37,13 @@ carga, PostgreSQL/RLS, backup/restauração, API externa, inferência IA, mensag
 cobrança ou deploy. Credenciais/banco reais Electron, lockfiles e tools intactos.
 Backend local não homologa produto comercial. Próximos passos no roadmap.
 
+Publicação: commit 210263f enviado por git push -u origin feat/T013-nucleo-saas,
+usando helper GitHub CLI somente por comando. Visibilidade PRIVATE confirmada.
+API GitHub confirmou main remota ainda em 73c23cb e PR #1 aberto. PR #2 criado
+em rascunho pela integração GitHub, base chore/shared-agent-skills; diff de 21
+arquivos restrito ao incremento. Não houve merge ou convite do sócio. CI remota
+não foi considerada aprovada apenas porque os testes locais passaram.
+
 Data: 2026-10-30.
 
 ## Fontes
