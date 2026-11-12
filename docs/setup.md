@@ -1,5 +1,23 @@
 # Preparacao do Sitelead
 
+## Diretriz de aproveitamento dos recursos — T014 — 12/11/2026
+
+Criada branch docs/T014-uso-dos-recursos sobre a T013, preservando o código.
+Registrada orientação do usuário em AGENTS, regras comuns e entrada Claude;
+matriz e aplicações em docs/RECURSOS.md. Não alteradas regras globais.
+Skill OpenAI Docs e documentação oficial AGENTS.md consultadas. Templates
+spec-template.md, plan-template.md e tasks-template.md do Spec Kit consultados
+e adaptados manualmente para docs/tarefas/T014-uso-dos-recursos.md; sem CLI,
+bootstrap, inferência com modelo ou agente ChatDev.
+
+Comandos executados: npm.cmd run tools:verify (sete checkouts aprovados),
+npm.cmd run check (tipos, 4 testes desktop, build, 11 testes SaaS e sintaxe da
+apresentação aprovados) e git diff --check (aprovado). Check executado fora do
+sandbox devido à restrição de esbuild já comprovada na T013. E2E Electron não
+repetido: mudança somente documental, sem alteração de interface/fluxo.
+Não houve testes de produto novos, validação comportamental em sessão futura
+de Codex/Claude, mudança upstream, dependências, credenciais, serviços ou deploy.
+
 ## Fundação SaaS multissegmento — 12/11/2026
 
 Prompt externo lido: D:\Videos\PROMPT_CODEX_SAAS_MULTISSEGMENTO.md; hash e

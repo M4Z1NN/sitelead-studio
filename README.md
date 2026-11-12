@@ -23,6 +23,8 @@ A apresentação também abre diretamente como arquivo HTML, sem instalação. I
 
 Leia [Comece aqui](docs/COMECE-AQUI.md), [Regras comuns](docs/REGRAS-COMUNS.md) e [Tarefas](docs/TAREFAS.md).
 
+Diretriz permanente do usuário: avaliar os recursos disponíveis a cada solicitação e usar todos os pertinentes. Matriz, procedimento e limites em [Recursos](docs/RECURSOS.md), com aplicação compartilhada por Codex e Claude.
+
 Uma tarefa por branch, um responsável por tarefa, revisão pelo outro sócio e integração por pull request. Cada pessoa usa seu próprio computador, suas contas e credenciais. Codex e Claude devem consultar a documentação versionada; conversas não são sincronizadas pelo Git.
 
 ## Documentação

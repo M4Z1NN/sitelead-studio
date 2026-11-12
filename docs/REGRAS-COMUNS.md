@@ -10,6 +10,19 @@ O Sitelead é nossa ferramenta comercial. O cliente compra site + SaaS de gestã
 4. Registre responsável e estado da tarefa. Não iniciar trabalho concorrente nos mesmos arquivos sem combinar.
 
 ## Durante o trabalho
+### Aproveitamento obrigatório dos recursos
+Diretriz do usuário em 12/11/2026, válida para todas as solicitações e mensagens neste projeto: avaliar o conjunto disponível e usar todos os recursos pertinentes, sem depender de nova lembrança do usuário. Consulte `docs/RECURSOS.md` e o manifesto; use o catálogo de skills/conectores da sessão para capacidades adicionais. Não limitar a execução ao editor e ao terminal por hábito.
+
+Para trabalho de implementação:
+1. Identificar resultado e aceite; mapear os recursos para esse resultado antes de escolher a solução.
+2. Consultar as instruções/skills e fontes canônicas relevantes; preservar checkouts upstream. Preferir capacidade já disponível à duplicação de infraestrutura ou ferramenta.
+3. Registrar na tarefa uma tabela curta: recurso → aplicação concreta → evidência ou bloqueio. Reavaliar recursos relevantes quando o escopo mudar.
+4. Executar os recursos aplicáveis dentro da autorização existente. Não pedir permissão de novo para ações já autorizadas. Se faltar configuração, credencial ou aprovação exigida pelo ambiente, registrar o impedimento e continuar o trabalho independente.
+5. Informar na entrega quais recursos foram realmente usados e quais ficaram pendentes com motivo. Distinguir leitura de template, instalação, execução com modelo, teste simulado e validação real.
+
+Para perguntas/status/mensagens simples, fazer a mesma avaliação de pertinência e responder de forma proporcional; não é necessário executar tudo, reler todo o catálogo ou atualizar documentos sem mudança de estado. Esta regra não concede autorização irrestrita para custo, publicação, mensagens, consultas de dados sem relação com o pedido ou alteração de configurações globais. Ferramentas instaladas não são automaticamente serviços operacionais.
+
+### Preservação e colaboração
 - Menor mudança completa que atenda ao aceite. Evite refatorações sem relação com a tarefa.
 - Uma tarefa por branch. Evite que Codex e Claude editem simultaneamente a mesma pasta de trabalho; use cópias ou worktrees separadas.
 - Documentos versionados são a memória comum. Registre decisões, pendências e validação; não é necessário copiar conversas inteiras.
