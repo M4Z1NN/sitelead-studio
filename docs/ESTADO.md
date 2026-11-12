@@ -8,6 +8,7 @@
 - Apresentação aos sócios: pronta em docs/projeto-web/index.html e cópia portátil docs/Apresentacao-Socios.html.
 
 ## Colaboração preparada
+- Diretriz de 12/11/2026: aproveitar proativamente os recursos em todas as solicitações/mensagens do projeto, conforme AGENTS, regras comuns e docs/RECURSOS.md. T014 registra matriz de aplicação e bloqueios; não ativa serviços/custos automaticamente.
 - Repositório Git próprio na raiz Sitelead, separado da pasta pessoal.
 - Regras comuns em docs/REGRAS-COMUNS.md, lidas por AGENTS.md e CLAUDE.md.
 - Instalação: npm run setup. Verificação: npm run check. Interface: npm run test:e2e.

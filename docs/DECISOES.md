@@ -17,6 +17,9 @@ Em 12/11/2026 o usuário autorizou seguir o prompt D:\Videos\PROMPT_CODEX_SAAS_M
 
 Sitelead permanece em app; API operacional local em saas, Node 26 e SQLite próprio, sem dependência ou serviço novo. SQLite é etapa verificável local, não decisão de banco de produção. Não compartilhar dados/credenciais Electron nem converter leads em pacientes. Não criar tabelas vazias para aparentar funcionalidades. Produção, identidade gerenciada, RLS e requisitos regulatórios serão decididos/validados nas etapas próprias. Referências: ARCHITECTURE.md, DATABASE_DESIGN.md e IMPLEMENTATION_ROADMAP.md.
 
+## D006 — Aproveitar recursos em toda solicitação (orientação do usuário)
+Em 12/11/2026 o usuário determinou usar os recursos disponíveis sem depender de lembretes em cada mensagem. AGENTS e REGRAS-COMUNS exigem avaliar o conjunto e aplicar todos os recursos pertinentes; docs/RECURSOS.md registra aplicações, evidências e impedimentos. A regra é compartilhada por Codex e Claude neste repositório. Não autoriza ações externas sem relação com o pedido, custos automáticos, mudança global de permissões/autenticação ou alegações de execução sem evidência. Mensagens simples recebem avaliação proporcional. T014 aplica Spec Kit por consulta/adaptação dos templates e verifica os sete checkouts, sem presumir que isso executou agentes/modelos ou serviços.
+
 ## Em aberto
 - Nome comercial definitivo do SaaS.
 - Segmento e região do piloto.

@@ -1,5 +1,10 @@
 # Roadmap de implementação
 
+Diretriz para todos os incrementos: aplicar docs/RECURSOS.md. Antes de expandir
+a fundação, registrar uso concreto de Spec Kit, avaliação de Supabase/identidade,
+skills correspondentes e estratégia Vitest/Playwright. React-pdf, ChatDev e
+Coolify entram nas etapas pertinentes, com impedimentos e evidências explícitos.
+
 12/11/2026. Escopo: SAAS_PRODUCT_SPEC.md. P0=fundação, P1=piloto,
 P2=expansão, P3=escala. Esforço relativo P/M/G/GG não é prazo comercial.
 
