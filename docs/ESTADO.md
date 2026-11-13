@@ -53,3 +53,8 @@ Check local: tipos, 7 testes desktop/integração, build, 11 cenários SaaS e
 sintaxe da apresentação aprovados. Quatro testes Electron com respostas
 simuladas e perfil temporário aprovados; tela de busca inspecionada por captura.
 Oito checkouts externos verificados. Operação em MAPS-SCRAPER.md.
+
+T015 publicada para revisão no PR em rascunho #4:
+https://github.com/M4Z1NN/sitelead-studio/pull/4
+Base docs/T014-uso-dos-recursos preserva dependências anteriores; sem merge
+automático. Verificações locais aprovadas; CI remoto ainda não confirmado.

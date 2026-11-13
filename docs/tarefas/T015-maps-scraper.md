@@ -46,3 +46,8 @@ envio de mensagens. Cobertura é parcial e ausência de website exige revisão.
 - Dados reais e rastros de diagnóstico somente em .runtime, ignorados.
 - Próximo: testar segmento/cidade do piloto e avaliar qualidade dos contatos;
   PDF comercial T002/T004/T005 continua trabalho separado.
+
+T015 publicada para revisão no PR em rascunho #4:
+https://github.com/M4Z1NN/sitelead-studio/pull/4
+Base docs/T014-uso-dos-recursos preserva dependências anteriores; sem merge
+automático. Verificações locais aprovadas; CI remoto ainda não confirmado.
