@@ -96,74 +96,51 @@ test('gera PDF do mockup pela ação do aplicativo', async () => {
  } finally {await app.close();try{rmSync(userData,{recursive:true,force:true,maxRetries:8,retryDelay:500});}catch{}}
 });
 
-test('chave é protegida, persiste após reinício e é usada na busca', async()=>{
- const userData=mkdtempSync(join(tmpdir(),'sitelead-key-'));const sampleKey='test-key-49517';
+test('scraper sem chave: busca, foto, cadastro, PDF e persistência após reinício',async()=>{
+ const userData=mkdtempSync(join(tmpdir(),'sitelead-scraper-'));
+ const credentialDir=join(userData,'credentials');
+ const fs=await import('node:fs/promises');await fs.mkdir(credentialDir);
+ const keyFile=join(credentialDir,'google-places-key.enc');await fs.writeFile(keyFile,'credencial-antiga-nao-alterar');
  const start=()=>electron.launch({args:['.',`--user-data-dir=${userData}`],executablePath:electronRequire('electron') as string});
  let app:Awaited<ReturnType<typeof electron.launch>>|undefined;
  try{
-  app=await start(); let page=await app.firstWindow();
+  app=await start();let page=await app.firstWindow();
+  await app.evaluate(()=>{globalThis.fetch=async(url,init)=>{
+   const u=String(url);if(u.includes('places.googleapis.com'))throw new Error('Places não deve ser chamado');
+   if(new Headers(init?.headers).has('X-Goog-Api-Key'))throw new Error('Chave não deve ser enviada');
+   if(u.startsWith('https://lh3.googleusercontent.com/'))return new Response(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64'),{headers:{'content-type':'image/png'}});
+   if(init?.method==='POST')return Response.json({id:'test-job'},{status:201});
+   if(u.endsWith('/download'))return new Response('place_id,title,website,phone,address,thumbnail,link\na,Empresa resultado,,+5519999991234,Rua Teste,https://lh3.googleusercontent.com/teste,https://www.google.com/maps/place/a\nb,Empresa dois,,,,,\nc,Empresa com site,https://example.org,,,,\n');
+   if(u.endsWith('/test-job'))return Response.json({Status:'ok'});
+   return Response.json([]);
+  };});
   await page.getByRole('button',{name:'Configurações',exact:true}).click();
-  await expect(page.getByRole('status')).toContainText('Nenhuma chave configurada');
-  await page.getByLabel('Chave da API').fill(sampleKey);await page.getByRole('button',{name:'Salvar chave'}).click();
-  await expect(page.getByText('Chave salva com proteção do Windows.')).toBeVisible();
-  const keyFile=join(userData,'credentials','google-places-key.enc');
-  expect(existsSync(keyFile)).toBe(true);expect(readFileSync(keyFile).includes(Buffer.from(sampleKey))).toBe(false);
-  await app.close();app=undefined;
-  app=await start();page=await app.firstWindow();
-  await page.getByRole('button',{name:'Configurações',exact:true}).click();
-  await expect(page.getByRole('status')).toContainText('Chave configurada');
-  await expect(page.getByLabel('Chave da API')).toHaveValue('');
-  await page.getByLabel('Chave da API').fill('   ');await page.getByRole('button',{name:'Substituir chave'}).click();
-  await expect(page.getByRole('alert')).toContainText('Informe uma chave válida');
-  await app.evaluate((_electron,key)=>{globalThis.fetch=async (url,init)=>{const address=String(url);if(address.startsWith('https://lh3.googleusercontent.com/')){if(new Headers(init?.headers).has('X-Goog-Api-Key'))throw new Error('Chave enviada à imagem');return new Response(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64'),{status:200,headers:{'content-type':'image/png'}});}if(new Headers(init?.headers).get('X-Goog-Api-Key')!==key)throw new Error('Chave incorreta');if(address.includes('/media?'))return new Response(JSON.stringify({photoUri:'https://lh3.googleusercontent.com/teste'}),{status:200});return new Response(JSON.stringify({places:[{id:'a',displayName:{text:'Empresa resultado'},photos:[{name:'places/a/photos/photo1',authorAttributions:[{displayName:'Autor Teste'}]}]},{id:'b',displayName:{text:'Empresa dois'}},{id:'c',displayName:{text:'Empresa três'}}]}),{status:200});};},sampleKey);
+  await expect(page.getByRole('heading',{name:'Google Maps Scraper'})).toBeVisible();
+  await expect(page.getByLabel('Chave da API')).toHaveCount(0);
+  await page.getByRole('button',{name:'Verificar conexão'}).click();await expect(page.getByRole('status')).toContainText('conectado');
   await page.getByRole('button',{name:'Buscar leads',exact:true}).click();
   await page.getByLabel('Cidade').fill('Campinas');await page.getByLabel('Estado (UF)').fill('SP');await page.getByLabel('Tipo de negócio').fill('barbearia');
   await page.getByRole('button',{name:'Buscar empresas'}).click();
-  await expect(page.getByText('Empresa resultado')).toBeVisible();
+  await expect(page.getByText('Empresa resultado')).toBeVisible();await expect(page.getByText('Empresa com site')).toHaveCount(0);
   await page.getByRole('button',{name:'Ver mockup com foto'}).click();
   await expect(page.getByRole('dialog',{name:'Demonstração do site'})).toBeVisible();
-  await expect(page.getByText('Autor Teste')).toBeVisible();
-  await expect(page.getByRole('button',{name:'Gerar PDF'})).toBeEnabled();
-  const googlePdf=join(userData,'google-mockup.pdf');
-  await app.evaluate(({dialog},target)=>{(dialog as any).showSaveDialog=async()=>({canceled:false,filePath:target});},googlePdf);
-  await page.getByRole('button',{name:'Gerar PDF'}).click();
-  await expect.poll(()=>existsSync(googlePdf)).toBe(true);
-  expect(readFileSync(googlePdf).subarray(0,5).toString()).toBe('%PDF-');
+  const pdf=join(userData,'scraper.pdf');await app.evaluate(({dialog},path)=>{(dialog as any).showSaveDialog=async()=>({canceled:false,filePath:path});},pdf);
+  await page.getByRole('button',{name:'Gerar PDF'}).click();await expect.poll(()=>existsSync(pdf)).toBe(true);expect(readFileSync(pdf).subarray(0,5).toString()).toBe('%PDF-');
   await page.getByRole('button',{name:'Fechar demonstração'}).click();
-  await page.getByRole('row').filter({hasText:'Empresa resultado'}).getByRole('button',{name:'Cadastrar lead'}).click();
-  await expect(page.getByRole('status')).toContainText('1 estabelecimento(s) cadastrado(s)');
-  await page.getByRole('button',{name:'Cadastrar todos'}).click();
-  await expect(page.getByRole('status')).toContainText('2 estabelecimento(s) cadastrado(s)');
-  await expect(page.getByRole('button',{name:'Cadastrar todos'})).toBeDisabled();
-  await page.getByRole('button',{name:'Leads',exact:true}).click();
-  await expect(page.getByText('3 oportunidade(s) cadastrada(s)')).toBeVisible();
-  await expect(page.getByText('Empresa resultado')).toBeVisible();
-  await page.getByRole('row').filter({hasText:'Empresa resultado'}).getByRole('button',{name:'Abrir'}).click();
-  await page.getByRole('button',{name:'Criar demonstração'}).click();
-  await expect(page.getByRole('status')).toContainText('Demonstração criada');
-  await page.getByRole('button',{name:'Criar proposta'}).click();
-  await expect(page.getByRole('status')).toContainText('Proposta essencial criada');
-  await page.getByRole('button',{name:'Propostas',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Empresa resultado'})).toBeVisible();
-  await page.getByRole('button',{name:'Demonstrações',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Empresa resultado'})).toBeVisible();
+  await page.getByRole('row').filter({hasText:'Empresa resultado'}).getByRole('button',{name:'Cadastrar lead'}).click();await expect(page.getByRole('status')).toContainText('1 estabelecimento(s) cadastrado(s)');
+  await page.getByRole('button',{name:'Cadastrar todos'}).click();await expect(page.getByRole('status')).toContainText('1 estabelecimento(s) cadastrado(s)');await expect(page.getByRole('button',{name:'Cadastrar todos'})).toBeDisabled();
+  await page.screenshot({path:'test-results/scraper-search.png'});
   await app.close();app=undefined;app=await start();page=await app.firstWindow();
-  await page.getByRole('button',{name:'Leads',exact:true}).click();
-  await expect(page.getByText('3 oportunidade(s) cadastrada(s)')).toBeVisible();
-  await expect(page.getByText('Lead Google · a')).toBeVisible();
-  await app.evaluate(()=>{globalThis.fetch=async url=>new Response(JSON.stringify({displayName:{text:'Atualizado '+String(url).match(/places\/([^?]+)/)?.[1]}}),{status:200});});
-  await page.getByRole('button',{name:'Atualizar dados dos leads'}).click();
-  await expect(page.getByText('Atualizado a')).toBeVisible();
-  await page.getByRole('row').filter({hasText:'Atualizado a'}).getByRole('button',{name:'Abrir'}).click();
-  await expect(page.getByLabel('Etapa comercial')).toHaveValue('Demonstração gerada');
-  await page.getByRole('button',{name:'Demonstrações',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Atualizado a'})).toBeVisible();
-  await page.getByRole('button',{name:'Ver mockup do site'}).click();
-  await expect(page.getByRole('dialog',{name:'Demonstração do site'})).toBeVisible();
-  await expect(page.getByRole('button',{name:'Gerar PDF'})).toBeEnabled();
-  await page.getByRole('button',{name:'Fechar demonstração'}).click();
-  await page.getByRole('button',{name:'Propostas',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Atualizado a'})).toBeVisible();
+  // After restart all details are local; any unexpected external request fails.
+  await app.evaluate(()=>{globalThis.fetch=async()=>{throw new Error('offline');};});
+  await page.getByRole('button',{name:'Leads',exact:true}).click();await expect(page.getByText('2 oportunidade(s) cadastrada(s)')).toBeVisible();await expect(page.getByText('Empresa resultado')).toBeVisible();
+  await page.getByRole('row').filter({hasText:'Empresa resultado'}).getByRole('button',{name:'Abrir'}).click();
+  await page.getByRole('button',{name:'Criar demonstração'}).click();await expect(page.getByRole('status')).toContainText('Demonstração criada');
+  await page.getByRole('button',{name:'Criar proposta'}).click();await expect(page.getByRole('status')).toContainText('Proposta essencial criada');
+  await page.getByRole('button',{name:'Demonstrações',exact:true}).click();await page.getByRole('button',{name:'Ver mockup do site'}).click();await expect(page.getByRole('dialog')).toContainText('Empresa resultado');await page.getByRole('button',{name:'Fechar demonstração'}).click();
+  await page.getByRole('button',{name:'Propostas',exact:true}).click();await expect(page.getByRole('heading',{name:'Empresa resultado'})).toBeVisible();
+  expect(readFileSync(keyFile,'utf8')).toBe('credencial-antiga-nao-alterar');
+  await page.getByRole('button',{name:'Buscar leads',exact:true}).click();await page.getByLabel('Cidade').fill('Campinas');await page.getByLabel('Estado (UF)').fill('SP');await page.getByLabel('Tipo de negócio').fill('barbearia');await page.getByRole('button',{name:'Buscar empresas'}).click();await expect(page.getByRole('alert')).toContainText('Inicie o serviço local');
  }finally{if(app)await app.close();try{rmSync(userData,{recursive:true,force:true,maxRetries:8,retryDelay:500});}catch{}}
 });
 

@@ -2,8 +2,10 @@
   "name": "sitelead-studio-workspace",
   "version": "0.1.0",
   "private": true,
-  "description": "Sitelead comercial, planejamento e futuro SaaS de beleza e estética",
-  "engines": { "node": ">=26 <27" },
+  "description": "Sitelead comercial, planejamento e futuro SaaS de beleza e estÃ©tica",
+  "engines": {
+    "node": ">=26 <27"
+  },
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "check": "node scripts/check.mjs",
@@ -15,6 +17,9 @@
     "start": "npm --prefix app start",
     "presentation": "node scripts/serve-presentation.mjs",
     "tools:sync": "node scripts/sync-tools.mjs",
-    "tools:verify": "node scripts/sync-tools.mjs --verify"
+    "tools:verify": "node scripts/sync-tools.mjs --verify",
+    "scraper:start": "node scripts/scraper.mjs start",
+    "scraper:stop": "node scripts/scraper.mjs stop",
+    "scraper:logs": "node scripts/scraper.mjs logs"
   }
 }

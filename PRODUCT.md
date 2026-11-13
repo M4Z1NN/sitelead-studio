@@ -31,3 +31,15 @@ O objetivo atual é prospecção e PDF padrão personalizado com a marca do clie
 
 ## Fundação multissegmento — 12/11/2026
 SaaS separado ganhou backend local em saas: identidade, empresa, cadastros mínimos e agenda por API. Sitelead comercial preservado. Sem interface SaaS, produção ou módulos clínicos. Especificação: docs/SAAS_PRODUCT_SPEC.md; entrega/pendências: docs/IMPLEMENTATION_ROADMAP.md.
+
+## Fonte de prospecção vigente — 13/11/2026
+T015 substitui as chamadas Places pelo Google Maps Scraper standalone. Busca por
+cidade/UF/segmento e campanhas usam jobs assíncronos do serviço local. Cadastro
+preserva os dados coletados e referência no SQLite; leads antigos não são
+apagados. Fotos disponíveis são carregadas sob demanda, sem chave.
+
+A configuração Places anterior é histórica; credenciais antigas permanecem
+intocadas, sem leitura ou fallback automático. Instalação e limites em
+docs/MAPS-SCRAPER.md. Ausência de website informado continua indício sujeito
+a verificação; não atribuir telefone validado, consentimento ou atividade
+confirmada automaticamente. Os demais módulos pendentes continuam pendentes.

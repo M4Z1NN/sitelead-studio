@@ -15,7 +15,8 @@ Pré-requisitos: Git e Node.js **26.13.x** com npm. Para executar o aplicativo, 
 3. Execute `npm run check`.
 4. Apresentação: `npm run presentation` e abra http://127.0.0.1:3190.
 5. Aplicativo: `npm run build` e `npm start`.
-6. Ferramentas externas opcionais: `npm run tools:sync`.
+6. Prospecção: com Docker Desktop iniciado, execute `npm run scraper:start`. Consulte [operação do scraper](docs/MAPS-SCRAPER.md).
+7. Ferramentas externas opcionais: `npm run tools:sync`.
 
 A apresentação também abre diretamente como arquivo HTML, sem instalação. Instalar dependências não inicia serviços externos, envia mensagens nem cria infraestrutura de produção.
 
@@ -48,4 +49,6 @@ Uma tarefa por branch, um responsável por tarefa, revisão pelo outro sócio e 
 - `npm run tools:sync`: obtém checkouts externos nas revisões do manifesto.
 - `npm run tools:verify`: verifica versões e preserva qualquer alteração local.
 
-Credenciais Google existentes ficam em `%APPDATA%/Sitelead/credentials`, fora do Git. Não copiar esse diretório entre pessoas. Não versionar `.env`, bases de clientes, logs ou chaves.
+A prospecção usa Google Maps Scraper local, sem chave ou chamadas Places. `scraper:start`, `scraper:stop` e `scraper:logs` operam o serviço Docker.
+
+Credenciais Google antigas preservadas ficam em `%APPDATA%/Sitelead/credentials`, fora do Git. Não copiar esse diretório entre pessoas. Não versionar `.env`, bases de clientes, logs ou chaves.

@@ -25,3 +25,18 @@ test('lead, demonstração e proposta persistem; duplicatas são recusadas', () 
   assert.equal(service.summary().proposals,1);
  } finally {store?.close();rmSync(dir,{recursive:true,force:true,maxRetries:5,retryDelay:200});}
 });
+
+test('campanha usa scraper sem chave nem reserva Places e preserva cancelamento',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'sitelead-campaign-'));const store=new Store(join(dir,'test.sqlite'));
+ const service=new Service(store,vault);const originalFetch=globalThis.fetch;let calls=0;
+ try{
+  globalThis.fetch=async(url,init)=>{calls++;assert.ok(String(url).startsWith('http://127.0.0.1:3211/'));if(init?.method==='POST')return Response.json({id:'campaign-job'});if(String(url).endsWith('/download'))return new Response('place_id,title,website\na,Empresa,\nb,Outra com site,https://example.org\n');return Response.json({Status:'ok'});};
+  const campaign={id:'campaign-test',name:'Teste',city:'Campinas',state:'SP',niche:'niche-0',quantity:10,regions:[],approved:false,createdAt:new Date().toISOString(),coverage:'',found:0};
+  store.put('campaigns',campaign);
+  await service.providers.places(campaign);
+  assert.equal(service.providers.results(campaign.id).length,1);
+  assert.equal(store.list('costs').length,0);
+  assert.match(store.get<any>('campaigns',campaign.id)?.coverage,/Scraper/);
+  const before=calls;assert.match(await service.providers.places(campaign,()=>true),/cancelada/);assert.equal(calls,before);
+ }finally{globalThis.fetch=originalFetch;service.queue.stop();store.close();rmSync(dir,{recursive:true,force:true,maxRetries:5,retryDelay:200});}
+});

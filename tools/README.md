@@ -10,6 +10,7 @@ As fontes são checkouts Git independentes, ignorados no repositório principal.
 | Supabase | Base candidata de dados, identidade e arquivos do futuro SaaS; não provisionada. |
 | Playwright | Jornadas e regressão de interface; @playwright/test já usado pelo aplicativo. |
 | Vitest | Framework adicional para regras; instalado, mas testes existentes ainda usam node:test via tsx. |
+| Google Maps Scraper | Fonte de prospecção; checkout para referência e serviço Docker fixado por digest. Operação: docs/MAPS-SCRAPER.md. |
 | Coolify | Opção de deploy em servidor próprio; não instalado como serviço. |
 
 Reproduzir: `npm run tools:sync`. Conferir sem mudanças: `npm run tools:verify`. Apenas uma: `npm run tools:sync -- --only ChatDev`.

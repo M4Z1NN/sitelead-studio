@@ -95,3 +95,7 @@ com as fontes/ferramentas pertinentes, sem exigir uma tabela em cada resposta.
   https://learn.chatgpt.com/docs/agent-configuration/agents-md.
 - Demais recursos: classificados por escopo acima; esta tarefa é de instruções,
   sem mudança React/SQL, artefato PDF ou implantação que justificasse executá-los.
+
+T015 (13/11/2026): oitavo checkout, gosom/google-maps-scraper, fixado no manifesto.
+Fonte vigente de prospecção: REST standalone local. Imagem Docker fixada por
+digest em docker-compose.scraper.yml; upstream preservado. docs/MAPS-SCRAPER.md.

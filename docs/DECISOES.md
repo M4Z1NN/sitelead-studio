@@ -27,3 +27,10 @@ Em 12/11/2026 o usuário determinou usar os recursos disponíveis sem depender d
 - Responsáveis por produto, vendas, implantação e suporte.
 - Provedor de pagamentos, comunicação e hospedagem de produção.
 - Login GitHub do sócio (convite por último, conforme pedido).
+
+## D007 — Substituir Places por scraper (13/11/2026)
+Pedido explícito do usuário: Google Maps Scraper passa a ser a fonte de busca
+do Sitelead. Serviço standalone Docker local, API de jobs e CSV, imagem por
+digest e fonte por commit. Sem fallback Places, proxy pago ou nova chave.
+Preservar credenciais e referências antigas; snapshots coletados ficam locais.
+Detalhes operacionais e limites: MAPS-SCRAPER.md.

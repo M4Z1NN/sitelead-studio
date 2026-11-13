@@ -3,8 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Store } from './server/store';
 import { Service } from './server/service';
-import { discover, fetchPlacePhoto, fetchPlaceDetails } from './server/discovery';
-import { GoogleCredential } from './server/google-credential';
+import { discover, fetchPlacePhoto, fetchPlaceDetails, scraperStatus, type ScrapedPlace } from './server/discovery';
 import type { Vault } from './server/integrations';
 
 let store: Store;
@@ -20,27 +19,24 @@ app.whenReady().then(() => {
   store = new Store(join(app.getPath('userData'), 'sitelead.sqlite'));
   service = new Service(store, noCredentials);
   store.transaction(()=>{for(const ref of store.list<{id:string;placeId?:string}>('source_refs'))if(ref.id.startsWith('google-lead:') && ref.placeId)service.registerGoogleLead(ref.placeId);});
-  const credentialRoot = app.commandLine.hasSwitch('user-data-dir') ? app.getPath('userData') : join(app.getPath('appData'), 'Sitelead');
-  const credential = new GoogleCredential(join(credentialRoot,'credentials'));
-  const discovered = new Set<string>();
-  const photoNames = new Map<string,string>();
-  ipcMain.handle('sitelead:googleStatus', async event => {
-    if (event.senderFrame !== event.sender.mainFrame) throw new Error('Origem inválida.');
-    return {configured:!!(await credential.get())};
-  });
-  ipcMain.handle('sitelead:googleSave', async (event, input:unknown) => {
-    if (event.senderFrame !== event.sender.mainFrame) throw new Error('Origem inválida.');
-    await credential.save(input);
-    return {configured:true};
+  const discovered = new Map<string,ScrapedPlace>();
+  let searching = false;
+  const scrapeAbort = new AbortController();
+  app.once('before-quit',()=>scrapeAbort.abort());
+  ipcMain.handle('sitelead:scraperStatus', async event => {
+    if(event.senderFrame!==event.sender.mainFrame)throw new Error('Origem inválida.');
+    return scraperStatus();
   });
   ipcMain.handle('sitelead:discover', async (event, input: unknown) => {
     if (event.senderFrame !== event.sender.mainFrame) throw new Error('Origem inválida.');
-    const key = await credential.get();
-    if (!key) throw new Error('Configure a chave do Google Places no menu Configurações.');
-    if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Pesquisa inválida.');
-    const result = await discover({...input, key});
-    for (const place of result.results) {discovered.add(place.id);const name=place.photos[0]?.name;if(name)photoNames.set(place.id,name);}
-    return result;
+    if(searching)throw new Error('Uma pesquisa já está em andamento. Aguarde a conclusão.');
+    searching=true;
+    try {
+      const result=await discover(input,fetch,{signal:scrapeAbort.signal});
+      discovered.clear();
+      for(const place of result.results)discovered.set(place.id,place);
+      return result;
+    } finally {searching=false;}
   });
   ipcMain.handle('sitelead:openGoogleAttribution', async (event,input:unknown) => {
     if(event.senderFrame!==event.sender.mainFrame||typeof input!=='string')throw new Error('Origem inválida.');
@@ -50,23 +46,24 @@ app.whenReady().then(() => {
   });
   ipcMain.handle('sitelead:googleLeadDetails', async (event,id:unknown) => {
     if(event.senderFrame!==event.sender.mainFrame||typeof id!=='string')throw new Error('Origem inválida.');
-    if(!store.get('source_refs','google-lead:'+id))throw new Error('Lead não cadastrado.');
-    const key=await credential.get();if(!key)throw new Error('Configure a chave do Google Places.');
-    const place = await fetchPlaceDetails(id,key);
-    const name=place.photos[0]?.name;if(name)photoNames.set(id,name);
+    const ref=store.get<{id:string;snapshot?:ScrapedPlace}>('source_refs','google-lead:'+id);
+    if(!ref)throw new Error('Lead não cadastrado.');
+    if(ref.snapshot)return ref.snapshot;
+    const place=await fetchPlaceDetails(id,fetch,{signal:scrapeAbort.signal});
+    store.put('source_refs',{...ref,snapshot:place,source:'Google Maps Scraper',queriedAt:new Date().toISOString()});
     return place;
   });
   ipcMain.handle('sitelead:googlePhoto', async (event,id:unknown) => {
-    if (event.senderFrame !== event.sender.mainFrame || typeof id!=='string') throw new Error('Origem inválida.');
-    const name=photoNames.get(id);if(!name)throw new Error('Foto não disponível para este estabelecimento.');
-    const key=await credential.get();if(!key)throw new Error('Configure a chave do Google Places.');
-    return fetchPlacePhoto(name,key);
+    if(event.senderFrame!==event.sender.mainFrame||typeof id!=='string')throw new Error('Origem inválida.');
+    const place=discovered.get(id)??store.get<{snapshot?:ScrapedPlace}>('source_refs','google-lead:'+id)?.snapshot;
+    const photo=place?.photos[0]?.name;if(!photo)throw new Error('Foto não disponível para este estabelecimento.');
+    return fetchPlacePhoto(photo);
   });
   ipcMain.handle('sitelead:registerGoogleLeads', (event, input:unknown) => {
     if (event.senderFrame !== event.sender.mainFrame) throw new Error('Origem inválida.');
-    if (!Array.isArray(input) || input.length<1 || input.length>60 || input.some(id=>typeof id!=='string' || !discovered.has(id))) throw new Error('Selecione resultados da pesquisa atual.');
+    if (!Array.isArray(input) || input.length<1 || input.length>10000 || input.some(id=>typeof id!=='string' || !discovered.has(id))) throw new Error('Selecione resultados da pesquisa atual.');
     const ids=[...new Set(input as string[])];if(ids.some(id=>!/^[A-Za-z0-9_-]{1,200}$/.test(id)))throw new Error('Identificador Google inválido.');
-    return store.transaction(()=>{let added=0;for(const id of ids){const refId='google-lead:'+id;if(!store.get('source_refs',refId)){store.put('source_refs',{id:refId,placeId:id,source:'Google Places',registeredAt:new Date().toISOString()});service.registerGoogleLead(id);added++;}}return {added,total:ids.length};});
+    return store.transaction(()=>{let added=0;for(const id of ids){const refId='google-lead:'+id;const ref=store.get<Record<string,unknown>>('source_refs',refId);const place=discovered.get(id)!;store.put('source_refs',{...ref,id:refId,placeId:id,source:'Google Maps Scraper',snapshot:place,registeredAt:ref?.registeredAt??new Date().toISOString()});service.registerGoogleLead(id,place);if(!ref)added++;}return {added,total:ids.length};});
   });
   ipcMain.handle('sitelead:exportMockup', async event => {
     if (event.senderFrame !== event.sender.mainFrame) throw new Error('Origem inválida.');
@@ -80,7 +77,7 @@ app.whenReady().then(() => {
   });
   ipcMain.handle('sitelead:read', event => {
     if (event.senderFrame !== event.sender.mainFrame) throw new Error('Origem inválida.');
-    return { leads: store.list('leads'), niches: store.list('niches'), previews: store.list('previews'), proposals: store.list('proposals'), summary: service.summary(), googleLeadIds: store.list<{id:string;placeId?:string}>('source_refs').filter(ref=>ref.id.startsWith('google-lead:') && ref.placeId).map(ref=>ref.placeId!) };
+    return { leads: store.list('leads'), niches: store.list('niches'), previews: store.list('previews'), proposals: store.list('proposals'), summary: service.summary(), googleResults: Object.fromEntries(store.list<{placeId:string;snapshot?:ScrapedPlace}>('source_refs').filter(r=>r.snapshot).map(r=>[r.placeId,r.snapshot])), googleLeadIds: store.list<{id:string;placeId?:string}>('source_refs').filter(ref=>ref.id.startsWith('google-lead:') && ref.placeId).map(ref=>ref.placeId!) };
   });
   ipcMain.handle('sitelead:createLead', (event, input: unknown) => {
     if (event.senderFrame !== event.sender.mainFrame) throw new Error('Origem inválida.');

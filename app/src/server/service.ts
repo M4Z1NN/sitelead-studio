@@ -2,18 +2,19 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { Store } from './store';
 import { Providers,type Vault } from './integrations';
+import type { ScrapedPlace } from './discovery';
 import { Queue } from './queue';
 import { analyze,eligible,leadSchema,now,type Lead,type Niche,type Preview,type Proposal,type Message,type Campaign } from '../domain';
 export class Service {
  providers:Providers;queue:Queue;
  constructor(public store:Store,vault:Vault){this.providers=new Providers(store,vault);for(const m of store.list<Message>('messages'))if(m.status==='sending')store.put('messages',{...m,status:'unknown'});this.queue=new Queue(store,async j=>{if(j.kind==='discovery'){const c=this.must<Campaign>('campaigns',String(j.input.campaignId));return this.providers.places(c,()=>store.get<any>('jobs',j.id)?.status==='cancelled');}const l=this.must<Lead>('leads',String(j.input.leadId));if(j.kind==='qualify'){this.updateLead(l.id,l);return 'Lead analisado e pontuado.';}if(j.kind==='preview'){this.preview(l.id);return 'Demonstração criada.';}if(j.kind==='proposal'){this.proposal(l.id,'Essencial');return 'Proposta preparada, aguardando revisão.';}if(j.kind==='ai'){const analysis=await this.providers.ai(l);if(store.get<any>('jobs',j.id)?.status!=='cancelled')store.put('leads',{...this.must<Lead>('leads',l.id),analysis});return 'Sugestão de IA gerada; revisão humana necessária.';}throw new Error('Tipo de tarefa desconhecido.');});}
  must<T>(table:Parameters<Store['get']>[0],id:string){const item=this.store.get<T>(table,id);if(!item)throw new Error('Registro não encontrado.');return item;}
- registerGoogleLead(placeId:string){
+ registerGoogleLead(placeId:string,place?:ScrapedPlace){
   if(!/^[A-Za-z0-9_-]{1,200}$/.test(placeId))throw new Error('Identificador Google inválido.');
   const id='google-lead:'+placeId;const existing=this.store.get<Lead>('leads',id);if(existing)return existing;
   const nicheId='niche-google-generic';let niche=this.store.get<Niche>('niches',nicheId);
   if(!niche){niche={id:nicheId,name:'Negócio local',template:'service',features:['Serviços','Informações','Contato'],fit:90,primary:'#23382f',accent:'#d0e5d5'};this.store.put('niches',niche);}
-  const data=leadSchema.parse({name:'Lead Google '+placeId,city:'Não informada',state:'ZZ',niche:nicheId,source:'Google Places (referência)',storageAllowed:true});
+  const data=leadSchema.parse({name:'Lead Google '+placeId,city:'Não informada',state:'ZZ',niche:nicheId,source:place?'Google Maps Scraper':'Google Maps (referência antiga)',storageAllowed:true,...(place?{name:place.name,city:place.city,state:place.state,address:place.address,sourceUrl:place.sourceUrl,phone:(()=>{const digits=place.phone.replace(/\D/g,'');const phone=digits.length===10||digits.length===11?'55'+digits:digits;return /^[1-9]\d{9,14}$/.test(phone)?'+'+phone:'';})()}: {})});
   const lead:Lead={...data,id,createdAt:now(),updatedAt:now(),...analyze(data,niche,this.store.settings().weights)};
   return this.store.put('leads',lead);
  }

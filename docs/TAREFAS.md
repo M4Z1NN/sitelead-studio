@@ -21,3 +21,5 @@ Estados: a definir → pronta → em andamento → revisão → concluída. Um r
 Trabalho paralelo inicial sugerido: uma pessoa em T002; outra em T003. As decisões comerciais de T001 são conjuntas. Cada uma usa branch própria e evita editar os mesmos arquivos sem acordo.
 
 | T012 | Compartilhar skills entre Codex e Claude | Revisão | Codex | Quatro skills canônicas e entradas Claude em .claude/skills; escopo Electron/SQLite corrigido, regras visuais fixadas por commit/hash. Oito entrypoints, referências e check local validados. Publicado no PR #1; aguarda revisão do sócio. |
+
+| T015 | Substituir Places por Google Maps Scraper | Revisão | Codex | Busca/campanhas sem Places, persistência, operação Docker local e testes. docs/tarefas/T015-maps-scraper.md |
