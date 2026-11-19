@@ -59,6 +59,11 @@ test('cadastro persiste e gera demonstração e proposta', async () => {
   await expect(page.getByText('Nossos serviços')).toBeVisible();
   await expect(page.getByRole('button', {name:'Gerar PDF'})).toBeVisible();
   await page.screenshot({path:'test-results/mockup.png'});
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog',{name:'Demonstração do site'})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Ver mockup do site'})).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog',{name:'Demonstração do site'})).toBeVisible();
   await page.getByRole('button',{name:'Fechar demonstração'}).click();
   await expect(page.getByRole('dialog',{name:'Demonstração do site'})).toHaveCount(0);
   await page.getByRole('button', { name: 'Propostas', exact: true }).click();

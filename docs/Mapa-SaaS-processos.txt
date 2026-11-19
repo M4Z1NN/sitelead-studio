@@ -1,0 +1,175 @@
+# Fase, seguida de ID | processo | situação (L local, P parcial, F futuro) | detalhe
+@ 1. Implantação
+segmento | Escolher segmento | L | A API lista oito configurações administrativas. O segmento do piloto ainda precisa ser escolhido.
+empresa | Criar empresa | L | O cadastro cria a empresa, a conta proprietária e a unidade principal. Cada empresa mantém seus próprios dados.
+acesso | Entrar e escolher empresa | L | O usuário entra, consulta seus vínculos e pode sair revogando a sessão. O acesso depende do vínculo ativo e do papel.
+equipe | Convidar equipe e dar acesso | P | O backend aplica permissões de proprietário, gerente e recepção. Convites, recuperação de conta, verificação de e-mail e gestão de papéis pela interface estão previstos.
+config | Configurar marca e políticas | F | Definir marca, endereço, fuso, políticas de cancelamento, sinal e comunicação. Fuso já existe no cadastro da empresa.
+importacao | Importar cadastros | F | Conferir as colunas, revisar erros e duplicidades e só então importar clientes, serviços ou equipe.
+painel | Painel de operação | F | Interface do gestor para configurar e operar cadastros, disponibilidade e agenda, com sessão web.
+@ 2. Preparar a operação
+unidades | Cadastrar unidades | L | A API permite criar e listar unidades. Gestão completa de endereços, escalas e políticas por unidade está prevista.
+servicos | Cadastrar serviços | L | Definir nome, duração, preço e tempos de preparo e limpeza. A edição e a inativação permanecem pendentes.
+profissionais | Cadastrar profissionais | L | Cada profissional fica vinculado a uma unidade, aos serviços que atende e aos intervalos da semana.
+clientes | Cadastrar clientes | L | A API cria e lista clientes com nome e telefone opcional. Histórico, preferências, deduplicação e consentimentos estão previstos.
+recursos | Configurar salas e equipamentos | F | Associar recursos aos serviços e impedir que duas reservas ocupem a mesma sala ou equipamento além da capacidade.
+bloqueios | Configurar feriados e bloqueios | P | A jornada semanal com pausas já é aplicada. Férias, feriados, bloqueios por exceção e escalas avançadas estão previstos.
+disponibilidade | Oferecer horários livres | P | A reserva já valida jornada e ocupação, com preparo e limpeza. Falta listar os horários livres para todos os canais.
+@ 3. Agendamento
+portal | Publicar página de agendamento | F | Mostrar marca, unidades, equipe, serviços e horários disponíveis. Domínio e publicação seguem em definição.
+escolha | Escolher unidade, serviço e horário | F | Cliente ou recepção escolhe o serviço, o profissional quando aplicável e um horário compatível.
+sinal | Cobrar sinal quando exigido | F | Aplicar a política do estabelecimento. A confirmação depende do resultado do pagamento quando houver sinal.
+sinalfalho | Tratar sinal expirado ou recusado | F | Liberar eventual retenção do horário e informar o cliente. Prazo e política dependem da definição do piloto.
+reserva | Confirmar reserva | L | A API registra uma reserva individual para cliente, unidade, profissional e serviço. A validação impede sobreposição mesmo em pedidos concorrentes.
+lembrete | Enviar confirmação e lembretes | F | Mensagens seguem as preferências do cliente e as regras do canal. Integrações e envios reais estão pendentes.
+remarcar | Remarcar reserva | L | A API valida o novo horário e conserva a reserva anterior se houver conflito. Usa a versão atual para evitar alterações concorrentes.
+cancelar | Cancelar reserva | L | Libera o horário e mantém o histórico. Aplicar multa, devolver sinal e avisar o cliente estão previstos.
+espera | Chamar lista de espera | F | Avisar clientes elegíveis quando um horário volta a ficar livre. Prioridade e critérios ficam para definição.
+portalcliente | Área do cliente | F | Consultar reservas e histórico, remarcar, cancelar e acompanhar pacotes conforme as permissões.
+portalprofissional | Área do profissional | F | Consultar a própria agenda e, conforme acesso, registrar serviços e acompanhar comissões.
+agendaavancada | Reservar grupos ou serviços combinados | F | Tratar capacidade, recorrência e serviços sequenciais ou simultâneos. O fluxo atual cobre um serviço e um profissional por reserva.
+@ 4. Recepção e atendimento
+chegada | Registrar chegada | F | A recepção localiza a reserva e confirma quem chegou e quem atenderá.
+encaixe | Atender sem reserva | F | Identificar o cliente e encaixar na operação conforme disponibilidade e política da unidade.
+falta | Registrar falta | F | Marcar ausência, registrar efeitos da política de sinal e alimentar indicadores de faltas.
+comanda | Abrir comanda | F | Associar cliente, atendimento, unidade e profissionais. Registrar os serviços realizados e itens vendidos.
+execucao | Registrar serviços realizados | F | Confirmar o que foi executado e por quem. A execução registrada alimenta o histórico e a comissão.
+ficha | Preencher ficha e anexar arquivos | F | Anexar formulários, consentimentos e observações com acesso restrito, conforme o segmento.
+clinico | Registrar atendimento clínico | F | Prontuário, odontograma, planos e sessões dependem de validação especializada. Agenda administrativa já pode existir para esses segmentos.
+itens | Acrescentar produtos e descontos | F | Adicionar produtos, revisar quantidades e aplicar descontos dentro da permissão concedida.
+beneficios | Usar pacote ou benefício | F | Verificar validade, saldo, elegibilidade e política de cancelamento antes de aplicar o benefício.
+@ 5. Pagamento e encerramento
+total | Revisar valor da comanda | F | Somar serviços e produtos, aplicar descontos e abater sinal ou benefício conforme a política.
+pagamento | Receber pagamento | F | Registrar formas de pagamento e divisões. Gateway, taxas e tratamento de falhas dependem de integração.
+pendencia | Tratar pagamento pendente | F | Manter a situação pendente, tentar novamente ou reconciliar confirmação tardia sem duplicar a cobrança.
+fechar | Encerrar comanda | F | Confirmar o fechamento, registrar o movimento e liberar os efeitos em caixa, estoque, comissões e pacotes uma única vez.
+comprovante | Entregar comprovante | F | Informar ao cliente o que foi pago e o detalhamento aplicável. Regras fiscais seguem em definição.
+estorno | Cancelar venda ou estornar | F | Registrar autor e motivo, devolver valores quando aplicável e reverter os efeitos associados.
+@ 6. Efeitos da venda e retorno
+caixa | Operar caixa | F | Abertura, movimentos, fechamento e conferência por unidade. O caixa recebe os efeitos do pagamento e do estorno.
+financeiro | Conciliar e analisar financeiro | F | Contas a pagar e receber, taxas, despesas, transferências, conciliação e relatórios gerenciais.
+estoque | Movimentar estoque | F | Dar baixa por venda ou consumo, atualizar saldo, acompanhar inventário e alertas.
+compras | Comprar e repor produtos | F | Gerir fornecedores, compras, entradas, custos e despesas associadas.
+comissao | Apurar comissões | F | Calcular comissão pelo serviço, produto ou profissional. Ajustes e estornos precisam refletir a venda original.
+pacotes | Gerir pacotes e recorrência | F | Vender créditos ou assinaturas do cliente final, controlar validade, saldo, renovação e reembolso.
+fidelidade | Gerir fidelidade e cupons | F | Aplicar pontos, benefícios e indicações conforme regras e consentimento.
+historico | Atualizar histórico do cliente | F | Reunir visitas, serviços, compras e resultados conforme as permissões.
+retorno | Promover retorno do cliente | F | Usar histórico e preferências para sugerir novo horário ou campanha. A resposta pode gerar uma nova reserva.
+indicadores | Acompanhar indicadores | F | Comparar ocupação, faltas, ticket, margem, recorrência e retenção por unidade e período.
+@ 7. Gestão da plataforma e integrações
+plano | Escolher plano do estabelecimento | F | Definir preço, módulos, limites e condições comerciais. Esta assinatura pertence à empresa que usa o SaaS.
+cobranca | Cobrar e renovar assinatura do SaaS | F | Controlar confirmação, vencimento, carência, inadimplência, alterações de plano e cancelamento.
+suporte | Administrar empresas e suporte | F | Acompanhar assinantes, limites, incidentes e suporte com acesso justificado e auditado.
+auditoria | Consultar histórico de alterações | L | O proprietário consulta eventos registrados com autor. A cobertura deve se ampliar conforme surgirem módulos.
+whatsapp | Integrar WhatsApp e atendimento humano | F | Conectar canal autorizado por empresa, regras de preferência e atendimento humano.
+automacao | Automatizar eventos e tarefas | F | Lembretes, campanhas e sincronização com calendários devem respeitar permissões, consentimento e deduplicação.
+ia | Apoiar operação com IA | F | Consultar disponibilidade e pedir confirmação real antes de prometer uma reserva. Encaminhar exceções a pessoas.
+privacidade | Gerir consentimento e dados | F | Definir exportação, retenção, exclusão e acesso a dados sensíveis. O isolamento básico entre empresas já foi testado localmente.
+producao | Homologar e operar em produção | F | Validar identidade, banco, segurança, backup e restauração, monitoração, carga e reversão de versão antes de disponibilizar ao cliente.
+
+# Origem > destino | motivo e efeito da relação
+segmento > empresa | A configuração do segmento orienta o cadastro inicial.
+empresa > acesso | O cadastro cria a conta proprietária e seu vínculo.
+acesso > equipe | A gestão da equipe exige acesso autorizado.
+acesso > painel | Uma sessão web abrirá as telas de operação.
+empresa > config | A empresa recebe identidade e políticas próprias.
+config > importacao | Com os padrões definidos, a empresa pode revisar a migração de cadastros.
+empresa > unidades | O cadastro cria a unidade principal e permite incluir outras.
+equipe > profissionais | Permissões governam quem pode manter o cadastro da equipe.
+unidades > profissionais | O profissional atende em uma unidade.
+servicos > profissionais | A equipe recebe a lista dos serviços que pode realizar.
+importacao > clientes | Cadastros importados podem iniciar a base de clientes.
+importacao > servicos | O catálogo pode ser preenchido por importação.
+importacao > profissionais | A equipe pode ser preenchida por importação.
+config > portal | A marca e políticas aparecem na página pública.
+config > sinal | A política determina quando é preciso cobrar sinal.
+config > cancelar | A política orienta multa, devolução e aviso.
+config > bloqueios | Horários e feriados da unidade orientam exceções.
+servicos > disponibilidade | Duração, preparo e limpeza definem o tempo ocupado.
+profissionais > disponibilidade | Jornada e serviços habilitados definem candidatos.
+recursos > disponibilidade | Sala e equipamento precisam estar livres quando exigidos.
+bloqueios > disponibilidade | Horários bloqueados saem das opções disponíveis.
+disponibilidade > portal | A página pública apresenta horários compatíveis.
+painel > escolha | A recepção poderá usar o mesmo fluxo pelo painel.
+portal > escolha | O cliente escolhe entre as opções publicadas.
+escolha > sinal | Se a política exigir sinal, segue para pagamento.
+escolha > reserva | Sem exigência de sinal, segue para validação e confirmação.
+sinal > reserva | Pagamento confirmado permite confirmar a reserva.
+sinal > sinalfalho | Recusa ou expiração encerra a tentativa.
+sinalfalho > disponibilidade | A retenção do horário deve ser desfeita.
+clientes > reserva | A reserva precisa de um cliente cadastrado.
+disponibilidade > reserva | Antes de gravar, a reserva verifica se o horário segue livre.
+reserva > disponibilidade | Uma reserva confirmada ocupa o horário.
+reserva > lembrete | Uma reserva confirmada gera confirmação e lembretes.
+reserva > portalcliente | A reserva pode aparecer na área do cliente.
+reserva > portalprofissional | A reserva pode aparecer na agenda do profissional.
+portalcliente > remarcar | Cliente pode solicitar novo horário conforme a política.
+portalcliente > cancelar | Cliente pode solicitar cancelamento conforme a política.
+reserva > remarcar | A reserva existente pode mudar de horário.
+reserva > cancelar | A reserva existente pode ser cancelada.
+remarcar > disponibilidade | O horário anterior é liberado após a mudança concluída.
+remarcar > lembrete | A confirmação deve refletir o novo horário.
+cancelar > disponibilidade | Cancelamento libera o horário original.
+cancelar > espera | O horário liberado pode ser oferecido à fila.
+espera > escolha | Um cliente chamado pode selecionar o horário.
+agendaavancada > disponibilidade | Capacidade e duração combinada mudam os horários possíveis.
+reserva > chegada | A recepção identifica a reserva no comparecimento.
+reserva > falta | Ausência na hora marcada gera registro de falta.
+falta > indicadores | Faltas ajudam a medir o comparecimento.
+encaixe > chegada | Um cliente sem reserva pode ser recebido.
+chegada > comanda | A recepção abre o atendimento e vincula o cliente.
+comanda > execucao | O atendimento registra os serviços efetivamente prestados.
+execucao > ficha | Alguns segmentos registram observações e consentimentos na ficha.
+ficha > clinico | Módulos especializados exigem acesso clínico e trilha própria.
+execucao > itens | A comanda recebe os produtos vendidos e os descontos autorizados.
+comanda > beneficios | Pacote ou benefício pode ser usado no atendimento.
+pacotes > beneficios | O pacote informa o saldo e a validade.
+fidelidade > beneficios | Cupons ou pontos podem habilitar um desconto.
+execucao > total | Serviços realizados entram no total.
+itens > total | Produtos e descontos ajustam a cobrança.
+beneficios > total | O benefício altera o saldo devido.
+sinal > total | Sinal pago pode ser abatido do total.
+total > pagamento | O valor revisado segue para recebimento.
+pagamento > pendencia | Falha ou falta de confirmação mantém pendência.
+pendencia > pagamento | Conciliação ou nova tentativa pode resolver a pendência.
+pagamento > fechar | Pagamento confirmado permite fechar a comanda.
+fechar > comprovante | Encerramento produz os dados do comprovante.
+fechar > estorno | Venda encerrada pode precisar de reversão.
+fechar > caixa | O recebimento entra no caixa.
+caixa > financeiro | Os movimentos do caixa alimentam a conciliação.
+fechar > estoque | Produto vendido ou consumido gera baixa.
+estoque > compras | Saldo baixo pode gerar necessidade de reposição.
+compras > estoque | Recebimento da compra gera entrada.
+compras > financeiro | Compras geram despesas ou contas a pagar.
+fechar > comissao | Serviços e produtos fechados alimentam a apuração.
+comissao > financeiro | Comissões apuradas alimentam despesas gerenciais.
+fechar > pacotes | Uso confirmado baixa o crédito do pacote.
+fechar > fidelidade | Venda elegível pode gerar pontos.
+fechar > historico | Visita, serviços e compras entram no histórico.
+estorno > caixa | Reverte a entrada financeira conforme a devolução.
+estorno > estoque | Devolução elegível corrige o movimento de estoque.
+estorno > comissao | Reverte a base de comissão correspondente.
+estorno > pacotes | Pode restituir créditos utilizados ou cancelar um pacote.
+estorno > fidelidade | Ajusta pontos obtidos ou usados.
+historico > retorno | Histórico orienta lembretes de retorno.
+retorno > escolha | Um cliente que retorna inicia outro agendamento.
+historico > indicadores | Históricos alimentam métricas de retenção.
+reserva > indicadores | Reservas alimentam ocupação.
+financeiro > indicadores | Recebimentos, despesas e margem alimentam os relatórios.
+empresa > plano | A empresa contrata os módulos e limites.
+plano > cobranca | O plano define os valores e a frequência da assinatura.
+cobranca > config | A assinatura ativa pode liberar os módulos contratados.
+cobranca > suporte | Pendências e cancelamentos exigem acompanhamento.
+suporte > auditoria | Ações de suporte com acesso a dados devem ser rastreáveis.
+acesso > auditoria | Só o proprietário pode consultar a trilha atual.
+reserva > auditoria | Alterações de agenda devem preservar autor e histórico.
+privacidade > ficha | Consentimento e permissão governam dados sensíveis.
+privacidade > automacao | Preferências governam quais ações de comunicação são permitidas.
+automacao > lembrete | O evento de reserva pode disparar lembrete autorizado.
+automacao > retorno | Ações pós-atendimento podem ser programadas.
+whatsapp > lembrete | Um canal autorizado pode enviar lembretes.
+whatsapp > ia | Conversas podem usar assistência com encaminhamento humano.
+ia > disponibilidade | Respostas sobre horários dependem de disponibilidade real.
+ia > reserva | Confirma a reserva somente depois do registro bem-sucedido.
+producao > painel | Uso por clientes exige operação e infraestrutura homologadas.
+producao > portal | Publicação externa depende de segurança e operação.

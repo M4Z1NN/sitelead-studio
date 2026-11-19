@@ -1,6 +1,6 @@
 # Studio OS — fluxograma e mapa funcional do SaaS
 
-**Planejamento para discussão dos sócios · 11/11/2026.** Studio OS é um nome provisório. O SaaS é um produto web separado do Sitelead desktop e ainda não foi implementado. Os módulos e regras abaixo são uma visão proposta, não uma promessa de entrega ou uma decisão de contratação de serviços.
+**Planejamento para discussão dos sócios · 11/11/2026.** Studio OS é o nome provisório do SaaS, separado do Sitelead desktop. Os fluxogramas abaixo descrevem a visão de produto. O [mapa interativo do SaaS](../.runtime/mapa-saas/graph.html) usa o visualizador do Graphify e mostra os processos locais, parciais e planejados. Os [comandos de geração](setup.md#graphify--19112026) recriam o HTML a partir do [catálogo de processos](Mapa-SaaS-processos.txt).
 
 ## 1. Visão geral
 

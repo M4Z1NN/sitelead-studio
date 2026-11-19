@@ -1,5 +1,64 @@
 # Preparacao do Sitelead
 
+## UI SDK da Vercel — integração no desktop
+
+Graphify consultado para localizar o fluxo de demonstração. Skill oficial em
+`tools/vercel-ui/packages/core/skills/ui-sdk/SKILL.md`, documentação do Dialog
+instalado e skills locais React, interface e Playwright aplicadas.
+O checkout é fixado no manifesto e pode ser recriado por
+`npm.cmd run tools:sync -- --only vercel-ui`. Nesta máquina, foi clonado
+com `git clone https://github.com/vercel-labs/ui.git tools/vercel-ui`.
+
+`npm.cmd install --prefix app --save-exact @ui-sdk/react @ui-sdk/core --no-audit --no-fund`
+instalou ambos em 0.1.0-beta.13 e atualizou o lockfile do app. A primeira
+aplicação é o diálogo da demonstração com navegação por teclado e retorno do
+foco. `npm.cmd run check`, `npm.cmd run build` e `npm.cmd run test:e2e`
+validados, incluindo exportação PDF com perfil temporário. O Vite emitiu avisos
+ao empacotar diretivas e comentários do SDK. O npm relatou scripts de instalação
+bloqueados pela configuração existente. O build e os testes rodaram sem
+alterar a configuração de aprovações.
+
+## Graphify — 19/11/2026
+
+Checkout independente em `tools/graphify`, fixado no manifesto. A CLI 0.9.112
+foi instalada a partir desse checkout com Python 3.12.14 em
+`.runtime/graphify-venv`. Para reproduzir a partir da raiz, com Python 3.12 no PATH:
+
+```powershell
+npm.cmd run tools:sync -- --only graphify
+python -m venv .runtime/graphify-venv
+& ./.runtime/graphify-venv/Scripts/python.exe -m pip --disable-pip-version-check install --no-cache-dir ./tools/graphify
+$env:GRAPHIFY_BACKEND = 'none'
+$env:GRAPHIFY_OUT = '.runtime/graphify-out'
+$env:PYTHONUTF8 = '1'
+& ./.runtime/graphify-venv/Scripts/graphify.exe extract . --code-only --exclude tools --exclude .runtime --exclude .agents --exclude .claude --exclude .codex --exclude .aws
+& ./.runtime/graphify-venv/Scripts/graphify.exe cluster-only .
+& ./.runtime/graphify-venv/Scripts/graphify.exe explain Proposal --graph .runtime/graphify-out/graph.json
+```
+
+Nesta máquina, o clone foi feito com `git clone`, e a criação do ambiente
+usou o caminho absoluto do Python disponível no runtime local. Foram executados
+pip, extract, cluster-only, query e explain. A análise estática examinou
+36 arquivos de código e gerou 369 nós, 725 relações e 22 comunidades.
+Sete arquivos de código ficaram sem símbolos extraídos, incluindo o preload.
+O relatório Markdown, o HTML navegável e o JSON ficam em `.runtime/graphify-out`.
+Os documentos do produto foram consultados à parte. A execução usou zero
+tokens no Graphify e dispensou hooks e instalação de integração com assistentes.
+Esta execução valida a ferramenta de análise, sem rodar testes de produto.
+
+O mapa funcional do SaaS combina a consulta ao Graphify para a API existente,
+o fluxograma, a especificação e o roadmap para os processos planejados.
+O catálogo em `docs/Mapa-SaaS-processos.txt` alimenta o exportador HTML
+da mesma versão do Graphify. Execute na raiz:
+
+```powershell
+& ./.runtime/graphify-venv/Scripts/python.exe scripts/gerar-mapa-saas.py
+```
+
+Abra `.runtime/mapa-saas/graph.html`. O visualizador usa vis-network via CDN,
+assim como o HTML técnico do Graphify. O catálogo versionado pode ser atualizado
+sem alterar o checkout externo. O HTML gerado fica fora do Git.
+
 ## Diretriz de aproveitamento dos recursos — T014 — 12/11/2026
 
 Criada branch docs/T014-uso-dos-recursos sobre a T013, preservando o código.
