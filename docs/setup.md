@@ -228,3 +228,15 @@ antiga sentinela preservada, cadastro sem duplicatas, persistência, foto/PDF
 e erro offline. Captura da busca inspecionada visualmente.
 npm.cmd run tools:verify aprovou oito checkouts. Sem alteração nos lockfiles,
 serviços SaaS ou credenciais reais. MAPS-SCRAPER.md contém execução e limites.
+
+## Google Maps Scraper nativo — 21/11/2026
+
+O serviço padrão passou a usar o executável oficial v1.18.2 para Windows x64.
+O script baixa o arquivo e verifica o SHA-256 antes de executá-lo. Rode
+`npm.cmd run scraper:start` para iniciar em segundo plano, `npm.cmd run scraper:logs`
+para diagnóstico e `npm.cmd run scraper:stop` para parar. Os comandos continuam
+usando a porta 3211 somente em loopback.
+
+Na transição, foi executado `docker compose -f docker-compose.scraper.yml stop scraper`.
+O histórico do contêiner ficou em `.runtime/maps-scraper`. O serviço nativo usa
+`.runtime/maps-scraper-windows` e o Sitelead continua usando seu banco de CRM local.

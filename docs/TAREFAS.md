@@ -23,3 +23,7 @@ Trabalho paralelo inicial sugerido: uma pessoa em T002; outra em T003. As decis�
 | T012 | Compartilhar skills entre Codex e Claude | Revisão | Codex | Quatro skills canônicas e entradas Claude em .claude/skills; escopo Electron/SQLite corrigido, regras visuais fixadas por commit/hash. Oito entrypoints, referências e check local validados. Publicado no PR #1; aguarda revisão do sócio. |
 
 | T015 | Substituir Places por Google Maps Scraper | Revisão | Codex | Busca/campanhas sem Places, persistência, operação Docker local e testes. docs/tarefas/T015-maps-scraper.md |
+
+| T016 | Excluir itens do CRM desktop | Revisão | Codex | Lixeira em cada item com ícone Lucide, confirmação na interface pelo Dialog do UI SDK e exclusão transacional no SQLite. `npm.cmd run build` concluído e `npm.cmd run test:e2e` com 4 testes aprovados, incluindo foco em Cancelar, Escape, exclusão das três entidades e persistência após reinício. |
+
+| T017 | Aplicar a paleta do checklist ao Sitelead | Revisão | Codex | CSS analisado com PostCSS e oito pares de contraste verificados. `npm.cmd run build` concluído. Playwright confirmou as cores renderizadas do fundo, painel e botão principal em um perfil temporário. |

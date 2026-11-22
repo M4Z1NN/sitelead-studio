@@ -97,5 +97,7 @@ com as fontes/ferramentas pertinentes, sem exigir uma tabela em cada resposta.
   sem mudança React/SQL, artefato PDF ou implantação que justificasse executá-los.
 
 T015 (13/11/2026): oitavo checkout, gosom/google-maps-scraper, fixado no manifesto.
-Fonte vigente de prospecção: REST standalone local. Imagem Docker fixada por
-digest em docker-compose.scraper.yml; upstream preservado. docs/MAPS-SCRAPER.md.
+Fonte vigente de prospecção: REST standalone local. Executável oficial Windows x64
+fixado por SHA-256 em app/src/server/scraper-runtime.mts. A imagem anterior segue documentada
+em docker-compose.scraper.yml e o checkout upstream permanece preservado.
+Veja docs/MAPS-SCRAPER.md.

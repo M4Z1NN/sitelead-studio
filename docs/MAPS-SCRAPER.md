@@ -5,35 +5,35 @@ o serviço externo executa somente coleta. Não é o SaaS de gestão em saas/.
 
 ## Executar no Windows
 
-Requer Node conforme README, dependências do app e Docker Desktop com engine
-Linux iniciado. Na raiz:
+No Windows x64, instale e abra **SiteProspect AI**. O instalador entrega o
+aplicativo Electron e, na primeira abertura, o Sitelead baixa e verifica o
+scraper oficial v1.18.2 e prepara o Chromium do Playwright em segundo plano.
+É necessária internet na primeira abertura para baixar esses componentes.
+O CRM pode ser usado durante a preparação. **Buscar leads** e **Verificar
+conexão** aguardam o serviço ficar pronto e permitem tentar novamente se a
+preparação falhar. O Sitelead inicia ou reutiliza o processo local nas próximas
+aberturas, inclusive depois de reiniciar o Windows.
+
+Para rodar a partir do repositório, com as dependências instaladas:
 
 ```powershell
-npm.cmd run scraper:start
 npm.cmd run build
 npm.cmd start
 ```
 
-Em Configurações, use **Verificar conexão**. Em Buscar leads, informe cidade,
-UF e segmento. Não há chave Google Places. Serviço acessível somente no
-loopback: http://127.0.0.1:3211. A porta 8080 já estava ocupada neste computador.
-
-```powershell
-npm.cmd run scraper:logs
-npm.cmd run scraper:stop
-```
-
-O serviço usa restart unless-stopped: reinicia com Docker após ser iniciado,
-até parada explícita. Fechar Sitelead não encerra Docker nem apaga trabalhos.
-Instalador Electron não inclui Docker ou imagem; outro computador precisa
-iniciar o serviço separadamente. Sem serviço, CRM e dados já cadastrados
-continuam disponíveis; novas buscas mostram erro de conexão.
+O serviço escuta somente em http://127.0.0.1:3211 e segue rodando em segundo
+plano ao fechar o aplicativo. Para manutenção no checkout, use
+`npm.cmd run scraper:start`, `npm.cmd run scraper:logs` e
+`npm.cmd run scraper:stop`. O aplicativo instalado grava executável, navegador, trabalhos
+e logs em `maps-scraper` dentro do perfil do Sitelead. No checkout, ficam em
+`.runtime/maps-scraper-windows`.
 
 ## Contrato e dados
 
 - Standalone web/ upstream: POST /api/v1/jobs, GET /api/v1/jobs/{id},
   GET /api/v1/jobs/{id}/download. Não usar API da edição SaaS.
-- Consulta em português, profundidade 3, concorrência do serviço 2,
+- Consulta em português, profundidade 2 na busca manual e 3 nas campanhas,
+  concorrência do serviço 2,
   max_time 180 segundos; cliente aguarda até 5 minutos.
   Pool de navegador 1 e page reuse desativado evitam o travamento de
   browserContext.Close observado no primeiro ensaio da imagem v1.18.2. Serviço ocupado pode
@@ -54,8 +54,9 @@ continuam disponíveis; novas buscas mostram erro de conexão.
 - Fotos: miniatura quando fornecida, somente HTTPS googleusercontent.com;
   sem encaminhar credencial ou seguir redirecionamentos. Autor pode não ser
   informado pelo scraper. Ausência/falha de foto não impede demonstração.
-- Conteúdo CSV limitado a 20 MB e foto a 8 MB. Dados operacionais do serviço
-  em .runtime/maps-scraper, ignorados pelo Git; CRM no userData já existente.
+- Conteúdo CSV limitado a 20 MB e foto a 8 MB. Os trabalhos ficam na pasta
+  `data` do scraper. O histórico do Docker permanece em
+  `.runtime/maps-scraper`; o CRM permanece no userData.
 - Credenciais Google antigas não são lidas, sobrescritas ou removidas.
   Campo legado placesRequestCost fica compatível com configurações antigas,
   sem reserva/cobrança Places nas campanhas.
@@ -63,7 +64,8 @@ continuam disponíveis; novas buscas mostram erro de conexão.
 ## Reprodução e limites
 
 Fonte em tools/manifest.json: 146aefe83844960bb534f335261a4435783a58cc.
-Imagem em docker-compose.scraper.yml:
+Executável Windows x64 e SHA-256 fixados em app/src/server/scraper-runtime.mts.
+Imagem anterior em docker-compose.scraper.yml (referência Docker):
 gosom/google-maps-scraper@sha256:6af44cb9f3393f4791ac5d0d3e2d60d71f785e2dcf9558697c87ff5cc1615c7f.
 Imagem v1.18.2: a revisão declarada no label OCI foi conferida e usada no
 checkout de referência; não houve rebuild independente. Nenhum arquivo

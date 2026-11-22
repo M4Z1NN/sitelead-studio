@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { defaultNiches, defaults, now, type Settings } from '../domain';
-export const tables=['leads','campaigns','niches','previews','proposals','messages','jobs','tasks','costs','audit','source_refs','ai_cache'] as const;
+export const tables=['leads','campaigns','niches','previews','proposals','messages','jobs','tasks','costs','audit','source_refs','ai_cache','search_history'] as const;
 export type Table=typeof tables[number];
 export class Store {
  db:DatabaseSync;

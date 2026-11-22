@@ -33,7 +33,7 @@ test('cadastro persiste e gera demonstração e proposta', async () => {
   await page.getByRole('button', { name: 'Leads', exact: true }).click();
   await page.getByLabel('Nome da empresa').fill('Barbearia Teste', {timeout:5000});
   await page.getByLabel('Cidade').fill('Campinas');
-  await page.getByLabel('UF').fill('SP');
+  await page.getByLabel('UF',{exact:true}).fill('SP');
   await page.locator('label').filter({hasText:'Nicho'}).locator('select').selectOption({ label: 'Barbearias' });
   await page.getByLabel('Fonte dos dados').fill('Cadastro independente');
   await page.getByLabel('Tenho permissão para armazenar estes dados.').check();
@@ -85,7 +85,7 @@ test('gera PDF do mockup pela ação do aplicativo', async () => {
   await page.getByRole('button',{name:'Leads',exact:true}).click();
   await page.getByLabel('Nome da empresa').fill('Empresa Teste');
   await page.getByLabel('Cidade').fill('Campinas');
-  await page.getByLabel('UF').fill('SP');
+  await page.getByLabel('UF',{exact:true}).fill('SP');
   await page.getByLabel('Nicho').selectOption({label:'Barbearias'});
   await page.getByLabel('Fonte dos dados').fill('Dados próprios');
   await page.getByLabel('Tenho permissão para armazenar estes dados.').check();
@@ -110,13 +110,24 @@ test('scraper sem chave: busca, foto, cadastro, PDF e persistência após reiní
  let app:Awaited<ReturnType<typeof electron.launch>>|undefined;
  try{
   app=await start();let page=await app.firstWindow();
+  const fillSearch=async()=>{
+  await page.getByRole('combobox',{name:'Estado (UF)'}).fill('sao pau');
+  await page.getByRole('option',{name:'São Paulo (SP)',exact:true}).click();
+  await page.getByRole('combobox',{name:'Município'}).fill('campin');
+  await page.getByRole('option',{name:'Campinas',exact:true}).click();
+  await page.getByRole('combobox',{name:'Tipo de negócio'}).fill('barbear');
+  await page.getByRole('option',{name:'Barbearias',exact:true}).click();
+  };
   await app.evaluate(()=>{globalThis.fetch=async(url,init)=>{
    const u=String(url);if(u.includes('places.googleapis.com'))throw new Error('Places não deve ser chamado');
    if(new Headers(init?.headers).has('X-Goog-Api-Key'))throw new Error('Chave não deve ser enviada');
-   if(u.startsWith('https://lh3.googleusercontent.com/'))return new Response(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64'),{headers:{'content-type':'image/png'}});
-   if(init?.method==='POST')return Response.json({id:'test-job'},{status:201});
+   if(init?.method==='POST'){
+    const query=JSON.parse(String(init.body));
+    if(query.depth!==2||query.keywords[0]!=='Barbearias em Campinas, SP, Brasil')return new Response(null,{status:400});
+    return Response.json({id:'test-job'},{status:201});
+   }
    if(u.endsWith('/download'))return new Response('place_id,title,website,phone,address,thumbnail,link\na,Empresa resultado,,+5519999991234,Rua Teste,https://lh3.googleusercontent.com/teste,https://www.google.com/maps/place/a\nb,Empresa dois,,,,,\nc,Empresa com site,https://example.org,,,,\n');
-   if(u.endsWith('/test-job'))return Response.json({Status:'ok'});
+   if(u.endsWith('/test-job'))return Response.json({Status:Reflect.get(globalThis,'finishSearch')?'ok':'working'});
    return Response.json([]);
   };});
   await page.getByRole('button',{name:'Configurações',exact:true}).click();
@@ -124,9 +135,28 @@ test('scraper sem chave: busca, foto, cadastro, PDF e persistência após reiní
   await expect(page.getByLabel('Chave da API')).toHaveCount(0);
   await page.getByRole('button',{name:'Verificar conexão'}).click();await expect(page.getByRole('status')).toContainText('conectado');
   await page.getByRole('button',{name:'Buscar leads',exact:true}).click();
-  await page.getByLabel('Cidade').fill('Campinas');await page.getByLabel('Estado (UF)').fill('SP');await page.getByLabel('Tipo de negócio').fill('barbearia');
+  const historyButton=()=>page.getByRole('button',{name:'Histórico da última busca'});
+  await historyButton().click();
+  await expect(page.getByRole('status')).toContainText('Nenhuma busca concluída');
+  await fillSearch();
   await page.getByRole('button',{name:'Buscar empresas'}).click();
+  await expect(page.getByRole('status')).toContainText('Coleta em andamento');
+  await page.getByRole('button',{name:'Visão geral',exact:true}).click();
+  await app.evaluate(()=>{Reflect.set(globalThis,'finishSearch',true);});
+  await page.getByRole('button',{name:'Buscar leads',exact:true}).click();
+  await expect(page.getByRole('combobox',{name:'Município'})).toHaveValue('Campinas');
   await expect(page.getByText('Empresa resultado')).toBeVisible();await expect(page.getByText('Empresa com site')).toHaveCount(0);
+  await app.close();app=undefined;app=await start();page=await app.firstWindow();
+  await app.evaluate(()=>{globalThis.fetch=async url=>{
+   if(String(url)==='https://lh3.googleusercontent.com/teste')return new Response(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64'),{headers:{'content-type':'image/png'}});
+   throw new Error('O histórico não deve chamar o scraper.');
+  };});
+  await expect(page.getByText('Empresa resultado')).toHaveCount(0);
+  await historyButton().click();
+  await expect(page.getByRole('combobox',{name:'Estado (UF)'})).toHaveValue('São Paulo (SP)');
+  await expect(page.getByRole('combobox',{name:'Município'})).toHaveValue('Campinas');
+  await expect(page.getByRole('combobox',{name:'Tipo de negócio'})).toHaveValue('Barbearias');
+  await expect(page.getByText('Empresa resultado')).toBeVisible();
   await page.getByRole('button',{name:'Ver mockup com foto'}).click();
   await expect(page.getByRole('dialog',{name:'Demonstração do site'})).toBeVisible();
   const pdf=join(userData,'scraper.pdf');await app.evaluate(({dialog},path)=>{(dialog as any).showSaveDialog=async()=>({canceled:false,filePath:path});},pdf);
@@ -145,7 +175,43 @@ test('scraper sem chave: busca, foto, cadastro, PDF e persistência após reiní
   await page.getByRole('button',{name:'Demonstrações',exact:true}).click();await page.getByRole('button',{name:'Ver mockup do site'}).click();await expect(page.getByRole('dialog')).toContainText('Empresa resultado');await page.getByRole('button',{name:'Fechar demonstração'}).click();
   await page.getByRole('button',{name:'Propostas',exact:true}).click();await expect(page.getByRole('heading',{name:'Empresa resultado'})).toBeVisible();
   expect(readFileSync(keyFile,'utf8')).toBe('credencial-antiga-nao-alterar');
-  await page.getByRole('button',{name:'Buscar leads',exact:true}).click();await page.getByLabel('Cidade').fill('Campinas');await page.getByLabel('Estado (UF)').fill('SP');await page.getByLabel('Tipo de negócio').fill('barbearia');await page.getByRole('button',{name:'Buscar empresas'}).click();await expect(page.getByRole('alert')).toContainText('Inicie o serviço local');
+  await page.getByRole('button',{name:'Buscar leads',exact:true}).click();await fillSearch();await page.getByRole('button',{name:'Buscar empresas'}).click();await expect(page.getByRole('alert')).toContainText('Inicie o serviço local');
+  await historyButton().click();
+  await expect(page.getByRole('row').filter({hasText:'Empresa resultado'}).getByRole('button',{name:'Cadastrado'})).toBeDisabled();
+  await page.getByRole('button',{name:'Propostas',exact:true}).click();
+  const deleteProposal=page.getByRole('button',{name:'Excluir proposta: Empresa resultado'});
+  await deleteProposal.click();
+  const confirmation=page.getByRole('dialog');
+  await expect(confirmation.getByRole('button',{name:'Cancelar'})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(confirmation).toHaveCount(0);
+  await expect(deleteProposal).toBeEnabled();
+  await expect(deleteProposal).toBeFocused();
+  await deleteProposal.click();
+  await confirmation.getByRole('button',{name:'Excluir',exact:true}).click();
+  await expect(deleteProposal).toHaveCount(0);
+  await page.getByRole('button',{name:'Demonstrações',exact:true}).click();
+  const deletePreview=page.getByRole('button',{name:'Excluir demonstração: Empresa resultado'});
+  await deletePreview.click();
+  await confirmation.getByRole('button',{name:'Excluir',exact:true}).click();
+  await expect(deletePreview).toHaveCount(0);
+  await page.getByRole('button',{name:'Leads',exact:true}).click();
+  await page.getByRole('row').filter({hasText:'Empresa resultado'}).getByRole('button',{name:'Abrir'}).click();
+  await page.getByRole('button',{name:'Criar proposta'}).click();
+  await expect(page.getByRole('status')).toContainText('Proposta essencial criada');
+  await page.getByRole('button',{name:'Excluir lead: Empresa resultado'}).click();
+  await expect(confirmation).toContainText('propostas, mensagens e tarefas vinculadas');
+  await confirmation.getByRole('button',{name:'Excluir',exact:true}).click();
+  await expect(page.getByRole('status')).toContainText('Lead excluído');
+  await expect(page.getByText('1 oportunidade(s) cadastrada(s)')).toBeVisible();
+  await app.close();app=await start();page=await app.firstWindow();
+  await page.getByRole('button',{name:'Leads',exact:true}).click();
+  await expect(page.getByText('1 oportunidade(s) cadastrada(s)')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Excluir lead: Empresa resultado'})).toHaveCount(0);
+  await page.getByRole('button',{name:'Propostas',exact:true}).click();
+  await expect(page.getByRole('button',{name:/Excluir proposta/})).toHaveCount(0);
+  await page.getByRole('button',{name:'Demonstrações',exact:true}).click();
+  await expect(page.getByRole('button',{name:/Excluir demonstração/})).toHaveCount(0);
  }finally{if(app)await app.close();try{rmSync(userData,{recursive:true,force:true,maxRetries:8,retryDelay:500});}catch{}}
 });
 

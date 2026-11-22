@@ -1,7 +1,15 @@
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-const action=process.argv[2];
-const commands={start:['up','-d'],stop:['stop'],logs:['logs','--tail','60']};
-if(!commands[action])throw new Error('Use start, stop ou logs.');
-const result=spawnSync('docker',['compose','-f','docker-compose.scraper.yml',...commands[action]],{cwd:fileURLToPath(new URL('../',import.meta.url)),stdio:'inherit'});
-if(result.error||result.status!==0){console.error(result.error?.message||'Não foi possível operar o scraper. Inicie o Docker Desktop e tente novamente.');process.exit(result.status||1);}
+import { createScraperRuntime } from '../app/src/server/scraper-runtime.mts';
+
+const directory = fileURLToPath(new URL('../.runtime/maps-scraper-windows/', import.meta.url));
+const runtime = createScraperRuntime(directory);
+const action = process.argv[2];
+try {
+  if (!Object.hasOwn(runtime, action)) throw new Error('Use start, stop ou logs.');
+  await runtime[action]();
+  if (action === 'start') console.log('Google Maps Scraper disponível em http://127.0.0.1:3211');
+  if (action === 'stop') console.log('Google Maps Scraper deste checkout parado.');
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+}

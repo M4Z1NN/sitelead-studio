@@ -5,10 +5,24 @@ import { Providers,type Vault } from './integrations';
 import type { ScrapedPlace } from './discovery';
 import { Queue } from './queue';
 import { analyze,eligible,leadSchema,now,type Lead,type Niche,type Preview,type Proposal,type Message,type Campaign } from '../domain';
+import type { DeletableItem } from '../domain';
 export class Service {
  providers:Providers;queue:Queue;
  constructor(public store:Store,vault:Vault){this.providers=new Providers(store,vault);for(const m of store.list<Message>('messages'))if(m.status==='sending')store.put('messages',{...m,status:'unknown'});this.queue=new Queue(store,async j=>{if(j.kind==='discovery'){const c=this.must<Campaign>('campaigns',String(j.input.campaignId));return this.providers.places(c,()=>store.get<any>('jobs',j.id)?.status==='cancelled');}const l=this.must<Lead>('leads',String(j.input.leadId));if(j.kind==='qualify'){this.updateLead(l.id,l);return 'Lead analisado e pontuado.';}if(j.kind==='preview'){this.preview(l.id);return 'Demonstração criada.';}if(j.kind==='proposal'){this.proposal(l.id,'Essencial');return 'Proposta preparada, aguardando revisão.';}if(j.kind==='ai'){const analysis=await this.providers.ai(l);if(store.get<any>('jobs',j.id)?.status!=='cancelled')store.put('leads',{...this.must<Lead>('leads',l.id),analysis});return 'Sugestão de IA gerada; revisão humana necessária.';}throw new Error('Tipo de tarefa desconhecido.');});}
  must<T>(table:Parameters<Store['get']>[0],id:string){const item=this.store.get<T>(table,id);if(!item)throw new Error('Registro não encontrado.');return item;}
+ deleteItem(table:DeletableItem,id:string){
+  this.store.transaction(()=>{
+   if(!this.store.get(table,id))return;
+   if(table==='leads'&&id.startsWith('google-lead:'))this.store.delete('source_refs',id);
+   if(table==='previews'){
+    for(const proposal of this.store.list<Proposal>('proposals')){
+     if(proposal.previewId===id)this.store.put('proposals',{...proposal,previewId:''});
+    }
+   }
+   this.store.delete(table,id);
+   this.store.audit(`${table}.deleted`,id);
+  });
+ }
  registerGoogleLead(placeId:string,place?:ScrapedPlace){
   if(!/^[A-Za-z0-9_-]{1,200}$/.test(placeId))throw new Error('Identificador Google inválido.');
   const id='google-lead:'+placeId;const existing=this.store.get<Lead>('leads',id);if(existing)return existing;

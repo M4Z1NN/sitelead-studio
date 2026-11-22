@@ -5,7 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 export const SCRAPER_BASE = 'http://127.0.0.1:3211';
 const querySchema = z.object({city:z.string().trim().min(2).max(100),state:z.string().trim().regex(/^[a-zA-Z]{2}$/),business:z.string().trim().min(2).max(120)});
 export type ScrapedPlace = {id:string;name:string;address:string;phone:string;website:string;sourceUrl:string;city:string;state:string;business:string;photos:{name:string;authorAttributions:{displayName:string}[]}[];attributions:string[]};
-type Options = {pollMs?:number;timeoutMs?:number;signal?:AbortSignal};
+type Options = {depth?:number;pollMs?:number;timeoutMs?:number;signal?:AbortSignal};
 async function call(path:string, fetcher:typeof fetch, signal:AbortSignal, init:RequestInit={}) {
  try {
   const response=await fetcher(SCRAPER_BASE+path,{...init,redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])});
@@ -42,7 +42,7 @@ export function photoUrl(value:string){try{const u=new URL(value);if(u.protocol=
 // Standalone web/ API, not the optional SaaS API. Fields follow the pinned upstream.
 export async function scrapeKeywords(keywords:string[],fetcher:typeof fetch=fetch,options:Options={}):Promise<Record<string,string>[]> {
  const signal=AbortSignal.any([AbortSignal.timeout(options.timeoutMs??300000),...(options.signal?[options.signal]:[])]);
- const created=await (await call('/api/v1/jobs',fetcher,signal,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Sitelead',keywords,lang:'pt',zoom:15,depth:3,max_time:180,email:false,extra_reviews:false})})).json() as {id?:string};
+ const created=await (await call('/api/v1/jobs',fetcher,signal,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Sitelead',keywords,lang:'pt',zoom:15,depth:options.depth??3,max_time:180,email:false,extra_reviews:false})})).json() as {id?:string};
  if(!created.id||!/^[a-zA-Z0-9-]{1,100}$/.test(created.id))throw new Error('Identificador de trabalho inválido do scraper.');
  const path='/api/v1/jobs/'+encodeURIComponent(created.id);
  for(;;){
@@ -69,7 +69,7 @@ function normalize(rows:Record<string,string>[],query={city:'Não informada',sta
 export async function discover(input:unknown,fetcher:typeof fetch=fetch,options:Options={}) {
  const q=querySchema.parse(input);q.state=q.state.toUpperCase();
  const places=normalize(await scrapeKeywords([`${q.business} em ${q.city}, ${q.state}, Brasil`],fetcher,options),q);
- return {results:places.filter(p=>!p.website),examined:places.length,pages:1,hasMore:false};
+ return {query:q,results:places.filter(p=>!p.website),examined:places.length,pages:1,hasMore:false};
 }
 export async function fetchPlaceDetails(id:string,fetcher:typeof fetch=fetch,options:Options={}) {
  if(!/^[A-Za-z0-9_-]{1,200}$/.test(id)||id.startsWith('cid-')||id.startsWith('url-'))throw new Error('Refaça a busca por cidade para atualizar este estabelecimento.');

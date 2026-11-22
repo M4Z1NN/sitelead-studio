@@ -51,3 +51,68 @@ T015 publicada para revisão no PR em rascunho #4:
 https://github.com/M4Z1NN/sitelead-studio/pull/4
 Base docs/T014-uso-dos-recursos preserva dependências anteriores; sem merge
 automático. Verificações locais aprovadas; CI remoto ainda não confirmado.
+
+
+## Ajustes da busca manual
+
+Para restaurar a última busca, reutilizar SQLite, IPC e as ações da lista
+existente. Usar o Playwright com perfil temporário e respostas simuladas
+para conferir a restauração após reiniciar.
+
+Reutilizar o seletor do UI SDK, os nichos do CRM e o scraper Docker existente.
+Usar a lista oficial do IBGE em arquivo local para evitar dependência de rede
+nos filtros. Validar navegação e busca com o Playwright já instalado.
+
+Consulta de localidades: https://servicodados.ibge.gov.br/api/v1/localidades/municipios?view=nivelado
+A lista inclui 27 UFs e 5.571 localidades da consulta. O catálogo de tipos usa
+os nichos existentes e também aceita um termo personalizado.
+
+A busca manual usa profundidade 2 e consulta o estado do trabalho a cada
+750 ms. Isso reduz o trabalho de coleta e pode diminuir a cobertura.
+Campanhas e consultas legadas mantêm os parâmetros anteriores.
+
+Validação: npm.cmd run build, npm.cmd --prefix app test (7 aprovados) e
+npm.cmd run test:e2e (4 aprovados). O cenário de prospecção simulou a troca
+de aba com uma coleta em andamento e confirmou o retorno dos resultados.
+A API local retornou HTTP 200. A latência de uma nova coleta real não foi medida.
+
+## Serviço nativo no Windows
+
+Reutilizar o executável oficial da mesma versão, o contrato REST e o endereço
+local do Sitelead. PowerShell e Node existentes operam o processo. O Compose
+é referência da execução anterior e permite recuperar o histórico Docker.
+O checkout upstream e os dados do CRM permanecem separados.
+
+A última busca manual concluída é gravada no SQLite com filtros, horário e
+resultados, inclusive quando a busca retorna zero oportunidades. Uma busca
+com erro preserva o histórico anterior. O botão de histórico restaura a mesma
+lista e as ações de cadastro, mockup e PDF. A foto é carregada sob demanda a
+partir da URL registrada.
+
+Validação: npm.cmd run build, npm.cmd --prefix app test (7 aprovados) e
+npm.cmd run test:e2e (4 aprovados). O cenário Electron restaurou a busca após
+reiniciar, com o scraper simulado como indisponível, e conferiu cadastro
+individual e em lote, mockup com foto simulada, PDF e preservação do histórico
+após erro.
+
+Validação nesta máquina: SHA-256 do binário igual ao digest da release.
+`npm.cmd run scraper:start` iniciou o processo Windows e a segunda chamada
+reconheceu o serviço ativo. `npm.cmd run scraper:logs` mostrou a instalação do
+Chromium. A API respondeu HTTP 200 e uma coleta pelo adaptador `discover`
+em Campinas/SP examinou 20 empresas e retornou 2 sem site informado em
+154 segundos, incluindo o primeiro download do Playwright. O serviço ficou ativo.
+
+## Inicialização automática pelo Electron
+
+Reutilizar executável e checksum da release, o Playwright do scraper e a API
+local. Compartilhar a preparação entre Electron e comandos de manutenção.
+Validar o instalador com perfil temporário. Docker e alterações ao upstream
+dispensados neste fluxo.
+
+Validação: `npm.cmd --prefix app run package` gerou o instalador NSIS x64.
+A primeira abertura do aplicativo empacotado com um perfil temporário baixou
+o executável e o Chromium, verificou o SHA-256 e iniciou a API em 113 segundos.
+Uma busca real pelo adaptador do aplicativo examinou 20 estabelecimentos em
+Campinas, 2 sem site informado. Depois do teste, o serviço do checkout foi
+restaurado. `npm.cmd --prefix app test` aprovou 7 testes e
+`npm.cmd run test:e2e` aprovou 4 cenários com scraper simulado.

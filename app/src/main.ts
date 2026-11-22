@@ -4,13 +4,14 @@ import { join } from 'node:path';
 import { Store } from './server/store';
 import { Service } from './server/service';
 import { discover, fetchPlacePhoto, fetchPlaceDetails, scraperStatus, type ScrapedPlace } from './server/discovery';
+import { createScraperRuntime } from './server/scraper-runtime.mjs';
 import type { Vault } from './server/integrations';
 
 let store: Store;
 let service: Service;
 const noCredentials: Vault = { get: async () => '', set: async () => { throw new Error('Credenciais ainda não disponíveis nesta versão.'); }, has: () => false };
 function createWindow() {
-  const window = new BrowserWindow({ width: 1400, height: 900, minWidth: 960, minHeight: 650, backgroundColor: '#f5f7f6', webPreferences: { preload: join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  const window = new BrowserWindow({ width: 1400, height: 900, minWidth: 960, minHeight: 650, backgroundColor: '#101b22', webPreferences: { preload: join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', event => event.preventDefault());
   void window.loadFile(join(__dirname, 'ui', 'index.html'));
@@ -19,12 +20,22 @@ app.whenReady().then(() => {
   store = new Store(join(app.getPath('userData'), 'sitelead.sqlite'));
   service = new Service(store, noCredentials);
   store.transaction(()=>{for(const ref of store.list<{id:string;placeId?:string}>('source_refs'))if(ref.id.startsWith('google-lead:') && ref.placeId)service.registerGoogleLead(ref.placeId);});
-  const discovered = new Map<string,ScrapedPlace>();
+  const lastSearchId='latest';
+  type SavedSearch=Awaited<ReturnType<typeof discover>> & {id:string;completedAt:string};
+  let lastSearch=store.get<SavedSearch>('search_history',lastSearchId);
+  const discovered = new Map(lastSearch?.results.map(place=>[place.id,place]));
   let searching = false;
   const scrapeAbort = new AbortController();
   app.once('before-quit',()=>scrapeAbort.abort());
+  const scraperDirectory=app.isPackaged
+    ? join(app.getPath('userData'),'maps-scraper')
+    : join(app.getAppPath(),'..','.runtime','maps-scraper-windows');
+  const scraper=createScraperRuntime(scraperDirectory);
+  const ensureScraper=()=>process.env.SITELEAD_TEST_MANUAL_SCRAPER==='1' ? Promise.resolve() : scraper.start();
+  void ensureScraper().catch(error=>console.error('Falha ao iniciar o Google Maps Scraper:',error));
   ipcMain.handle('sitelead:scraperStatus', async event => {
     if(event.senderFrame!==event.sender.mainFrame)throw new Error('Origem inválida.');
+    await ensureScraper();
     return scraperStatus();
   });
   ipcMain.handle('sitelead:discover', async (event, input: unknown) => {
@@ -32,11 +43,17 @@ app.whenReady().then(() => {
     if(searching)throw new Error('Uma pesquisa já está em andamento. Aguarde a conclusão.');
     searching=true;
     try {
-      const result=await discover(input,fetch,{signal:scrapeAbort.signal});
+      await ensureScraper();
+      const result=await discover(input,fetch,{depth:2,pollMs:750,signal:scrapeAbort.signal});
+      lastSearch=store.put('search_history',{...result,id:lastSearchId,completedAt:new Date().toISOString()});
       discovered.clear();
       for(const place of result.results)discovered.set(place.id,place);
-      return result;
+      return lastSearch;
     } finally {searching=false;}
+  });
+  ipcMain.handle('sitelead:lastSearch', event => {
+    if(event.senderFrame!==event.sender.mainFrame)throw new Error('Origem inválida.');
+    return lastSearch??null;
   });
   ipcMain.handle('sitelead:openGoogleAttribution', async (event,input:unknown) => {
     if(event.senderFrame!==event.sender.mainFrame||typeof input!=='string')throw new Error('Origem inválida.');
@@ -49,8 +66,12 @@ app.whenReady().then(() => {
     const ref=store.get<{id:string;snapshot?:ScrapedPlace}>('source_refs','google-lead:'+id);
     if(!ref)throw new Error('Lead não cadastrado.');
     if(ref.snapshot)return ref.snapshot;
+    await ensureScraper();
     const place=await fetchPlaceDetails(id,fetch,{signal:scrapeAbort.signal});
-    store.put('source_refs',{...ref,snapshot:place,source:'Google Maps Scraper',queriedAt:new Date().toISOString()});
+    const current=store.get<typeof ref>('source_refs',ref.id);
+    if(!current)throw new Error('Lead não cadastrado.');
+    if(current.snapshot)return current.snapshot;
+    store.put('source_refs',{...current,snapshot:place,source:'Google Maps Scraper',queriedAt:new Date().toISOString()});
     return place;
   });
   ipcMain.handle('sitelead:googlePhoto', async (event,id:unknown) => {
@@ -86,6 +107,11 @@ app.whenReady().then(() => {
   ipcMain.handle('sitelead:updateLead', (event, id: string, input: unknown) => {
     if (event.senderFrame !== event.sender.mainFrame || typeof id !== 'string') throw new Error('Origem inválida.');
     return service.updateLead(id, input);
+  });
+  ipcMain.handle('sitelead:deleteItem', (event, table: unknown, id: unknown) => {
+    if (event.senderFrame !== event.sender.mainFrame) throw new Error('Origem inválida.');
+    if ((table!=='leads'&&table!=='previews'&&table!=='proposals')||typeof id!=='string') throw new Error('Registro inválido.');
+    service.deleteItem(table,id);
   });
   ipcMain.handle('sitelead:preview', (event, id: string) => {
     if (event.senderFrame !== event.sender.mainFrame || typeof id !== 'string') throw new Error('Origem inválida.');

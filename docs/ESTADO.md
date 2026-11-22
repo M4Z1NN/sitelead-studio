@@ -39,7 +39,7 @@ Quatro skills de apoio incorporadas em .agents/skills para compartilhamento por 
 Skills revisadas: entradas de descoberta em .claude/skills apontam para .agents/skills; React limitado à stack presente, PostgreSQL restrito ao SaaS quando adotado, testes orientados ao Playwright/TypeScript/Electron existente. Regras de interface locais com commit/hash registrados. Validação estrutural das oito entradas, links canônicos, hash e npm run check aprovados. Descoberta em sessão real do Claude ainda não foi testada.
 
 ## T015 — Fonte de prospecção substituída (13/11/2026)
-Busca e campanhas usam Google Maps Scraper standalone Docker, sem chave ou
+Busca e campanhas usam Google Maps Scraper standalone nativo no Windows, sem chave ou
 chamadas Places. Dados cadastrados persistem localmente; referências antigas
 e credenciais preservadas. Serviço em 127.0.0.1:3211, iniciado e validado.
 Coleta real pequena: Campinas/Cambuí, barbearia; 20 empresas examinadas,
