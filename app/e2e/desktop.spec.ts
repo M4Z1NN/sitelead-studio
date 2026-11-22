@@ -23,6 +23,28 @@ async function launch(userData:string):Promise<{browser:Browser;page:Page;child:
 }
 async function close(run:{browser:Browser;page:Page;child:ChildProcess}) { await run.page.close(); await run.browser.close(); if(run.child.exitCode===null) { await new Promise<void>(resolve=>{run.child.once('exit',()=>resolve()); run.child.kill(); setTimeout(resolve,2000);}); } }
 
+test('checklist de início mostra etapas e mantém progresso local em tela estreita', async()=>{
+ const userData=mkdtempSync(join(tmpdir(),'sitelead-checklist-'));
+ const start=()=>electron.launch({args:['.',`--user-data-dir=${userData}`],executablePath:electronRequire('electron') as string});
+ let app:Awaited<ReturnType<typeof electron.launch>>|undefined;
+ try{
+  app=await start();let page=await app.firstWindow();page.setDefaultTimeout(5000);
+  await page.getByRole('button',{name:'Checklist de início'}).click();
+  await expect(page.getByRole('heading',{name:'Checklist de início'})).toBeVisible();
+  await expect(page.getByText('0 de 45 tarefas concluídas')).toBeVisible();
+  await expect(page.getByText('Seu checklist está pronto para começar.')).toBeVisible();
+  await page.getByLabel('Escolher o público prioritário para a primeira oferta').check();
+  await expect(page.getByText('1 de 45 tarefas concluídas')).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  await page.screenshot({path:'test-results/checklist-mobile.png',fullPage:true});
+  await page.reload();
+  await page.getByRole('button',{name:'Checklist de início'}).click();
+  await expect(page.getByLabel('Escolher o público prioritário para a primeira oferta')).toBeChecked();
+  await expect(page.getByText('1 de 45 tarefas concluídas')).toBeVisible();
+ }finally{if(app)await app.close();try{rmSync(userData,{recursive:true,force:true,maxRetries:8,retryDelay:500});}catch{}}
+});
+
 test('cadastro persiste e gera demonstração e proposta', async () => {
  const userData = mkdtempSync(join(tmpdir(), 'sitelead-e2e-'));
  let app: Awaited<ReturnType<typeof launch>> | undefined;

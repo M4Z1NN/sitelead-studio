@@ -76,6 +76,9 @@ GitHub CLI 2.103.3 obtido do release oficial cli/cli e SHA-256 comparado com o d
 
 O teste de instalação limpa identificou que o Node efetivamente instalado e usado nos checks é v26.13.0. A versão comum foi corrigida em .nvmrc, engines, CI, setup e documentação para 26.13.0 (série 26), em vez da referência antiga a 24. Nenhum runtime global foi alterado.
 
+## Checklist de preparação — 21/11/2026
+Na branch da tarefa T012, `npm run check` passou com o Node local versionado em `.runtime/node-v26.13.0-win-x64` (tipos, quatro testes unitários e build). `npm run test:e2e` passou com cinco testes, incluindo navegação do checklist, marcação, persistência local após reiniciar o app e verificação de overflow em viewport de 390 px. A captura sem dados reais ficou em `app/test-results/checklist-mobile.png`, artefato local ignorado pelo Git. Não houve teste com serviços externos nem verificação fiscal/jurídica.
+
 
 ## Reprodução em clone limpo
 Foi criado clone independente em diretório temporário, sem node_modules ou artefatos do computador original. npm run setup instalou o lockfile; npm run check aprovou tipos, 4 testes, build e sintaxe da apresentação; npm run test:e2e aprovou 4 casos Electron. npm run tools:sync -- --only spec-kit clonou e verificou a revisão fixada. Nenhum serviço externo ou dado real foi usado.
