@@ -9,73 +9,7 @@ type GoogleResult = {id:string;name:string;address:string;phone:string;attributi
 type SearchResult = {results:GoogleResult[];examined:number;pages:number;hasMore:boolean};
 type API = {openGoogleAttribution:(uri:string)=>Promise<void>;googleLeadDetails:(id:string)=>Promise<GoogleResult>;googlePhoto:(id:string)=>Promise<string>;registerGoogleLeads:(ids:string[])=>Promise<{added:number;total:number}>;googleStatus:()=>Promise<{configured:boolean}>;googleSave:(key:string)=>Promise<{configured:boolean}>;exportMockup:()=>Promise<boolean>;discover:(input:unknown)=>Promise<SearchResult>;read:()=>Promise<Data>;createLead:(v:unknown)=>Promise<Lead>;updateLead:(id:string,v:unknown)=>Promise<Lead>;preview:(id:string)=>Promise<Preview>;proposal:(id:string,plan:string)=>Promise<Proposal>};
 declare global { interface Window { sitelead: API } }
-type Page = 'Configurações'|'Buscar leads'|'Visão geral'|'Leads'|'Demonstrações'|'Propostas'|'Checklist de início';
-type ChecklistItem = {id:string;label:string;required:boolean;detail?:string};
-type ChecklistStage = {id:string;title:string;intro:string;items:ChecklistItem[]};
-const CHECKLIST_KEY='sitelead:inicio-negocio:v1';
-const checklistStages:ChecklistStage[]=[
- {id:'oferta',title:'Definir oferta e público inicial',intro:'Escolha o que vender primeiro e para quem.',items:[
-  {id:'oferta-publico',label:'Escolher o público prioritário para a primeira oferta',required:true,detail:'Ex.: negócios de beleza e bem-estar ou empresas que buscam consultoria de TI.'},
-  {id:'oferta-problema',label:'Descrever o problema principal e o resultado esperado',required:true},
-  {id:'oferta-escopo',label:'Separar o que está incluído do que ainda é hipótese',required:true},
-  {id:'oferta-validar',label:'Conversar com potenciais clientes para validar as necessidades',required:true},
-  {id:'oferta-diferencial',label:'Registrar diferenciais e evidências que podem ser comprovados',required:false},
- ]},
- {id:'marca',title:'Marca e presença comercial',intro:'Prepare uma apresentação coerente e fácil de entender.',items:[
-  {id:'marca-nome',label:'Definir nome e verificar disponibilidade jurídica e de domínio',required:true},
-  {id:'marca-identidade',label:'Aprovar identidade visual básica e regras de uso',required:true},
-  {id:'marca-ofertas',label:'Escrever uma descrição clara da empresa e de cada oferta',required:true},
-  {id:'marca-canais',label:'Preparar canais comerciais e informações de contato',required:true},
-  {id:'marca-conteudo',label:'Planejar conteúdo institucional para redes sociais',required:false},
- ]},
- {id:'vendas',title:'Preços e vendas',intro:'Defina como apresentar, negociar e acompanhar cada oportunidade.',items:[
-  {id:'vendas-modelo',label:'Definir modelo comercial para serviços e assinatura',required:true},
-  {id:'vendas-custos',label:'Estimar custos, esforço de implantação e suporte',required:true},
-  {id:'vendas-condicoes',label:'Definir condições de pagamento, cancelamento e escopo',required:true},
-  {id:'vendas-proposta',label:'Preparar proposta comercial com campos revisáveis',required:true},
-  {id:'vendas-funil',label:'Organizar etapas de contato, retorno e acompanhamento',required:false},
- ]},
- {id:'saas',title:'Preparar o SaaS para pilotos',intro:'Validar a experiência e a operação antes de convidar estabelecimentos.',items:[
-  {id:'saas-fluxo',label:'Mapear os fluxos de cliente, profissional e gestor',required:true},
-  {id:'saas-escopo',label:'Definir o escopo mínimo do piloto e o que não estará incluído',required:true},
-  {id:'saas-agenda',label:'Especificar agenda, disponibilidade, confirmação e alterações',required:true},
-  {id:'saas-dados',label:'Definir cadastro, histórico e permissões por perfil',required:true},
-  {id:'saas-ambiente',label:'Preparar ambiente de teste, monitoramento e plano de recuperação',required:true},
-  {id:'saas-isolamento',label:'Verificar separação dos dados de cada estabelecimento',required:true},
-  {id:'saas-testes',label:'Testar fluxos críticos e erros com dados fictícios',required:true},
-  {id:'saas-integracoes',label:'Planejar integrações futuras e sinalizar as que ainda não estão ativas',required:false},
- ]},
- {id:'privacidade',title:'Privacidade, contratos e segurança',intro:'Defina responsabilidades e proteja dados desde o início.',items:[
-  {id:'privacidade-dados',label:'Mapear dados coletados, finalidade, acesso e retenção',required:true},
-  {id:'privacidade-acessos',label:'Configurar controle de acesso e autenticação administrativa',required:true},
-  {id:'privacidade-segredos',label:'Armazenar credenciais com segurança e restringir acesso',required:true},
-  {id:'privacidade-backup',label:'Planejar backup, restauração e resposta a incidentes',required:true},
-  {id:'privacidade-documentos',label:'Revisar contratos, termos e avisos de privacidade com orientação adequada',required:true},
-  {id:'privacidade-politicas',label:'Documentar políticas internas de segurança',required:false},
- ]},
- {id:'fiscal',title:'Rotinas fiscais e administrativas pós-CNPJ',intro:'Confirme as obrigações aplicáveis com profissionais habilitados.',items:[
-  {id:'fiscal-contador',label:'Alinhar enquadramento e rotina com profissional de contabilidade',required:true,detail:'A aplicabilidade depende da empresa e da atividade.'},
-  {id:'fiscal-notas',label:'Verificar emissão fiscal e cadastro nos sistemas necessários',required:true},
-  {id:'fiscal-pagamentos',label:'Organizar conta, conciliação e registro das receitas e despesas',required:true},
-  {id:'fiscal-contratos',label:'Revisar documentação comercial e dados de cobrança',required:true},
-  {id:'fiscal-processos',label:'Automatizar rotinas administrativas recorrentes',required:false},
- ]},
- {id:'entrega',title:'Entrega, onboarding e suporte',intro:'Deixe claro como clientes e equipe serão atendidos.',items:[
-  {id:'entrega-implantacao',label:'Criar roteiro de implantação e configuração por cliente',required:true},
-  {id:'entrega-treinamento',label:'Preparar orientação inicial para gestores e equipe',required:true},
-  {id:'entrega-suporte',label:'Definir canal, horário e fluxo de atendimento de suporte',required:true},
-  {id:'entrega-problema',label:'Registrar como priorizar falhas e comunicar indisponibilidade',required:true},
-  {id:'entrega-materiais',label:'Criar materiais de ajuda e perguntas frequentes',required:false},
- ]},
- {id:'prontidao',title:'Ordem sugerida e prontidão para começar',intro:'Comece em escopo controlado e aumente a operação com base no que aprender.',items:[
-  {id:'pronto-oferta',label:'Oferta inicial, público e critérios de sucesso estão escritos',required:true},
-  {id:'pronto-venda',label:'Proposta, condições e processo de venda estão revisados',required:true},
-  {id:'pronto-produto',label:'Fluxos essenciais foram testados em ambiente controlado',required:true},
-  {id:'pronto-protecao',label:'Acessos, dados, contratos e rotinas fiscais aplicáveis foram verificados',required:true},
-  {id:'pronto-entrega',label:'Implantação, treinamento e suporte têm responsáveis definidos',required:true},
-  {id:'pronto-depois',label:'Canais e automações adicionais podem ser preparados após os primeiros aprendizados',required:false},
- ]},
-];
+type Page = 'Configurações'|'Buscar leads'|'Visão geral'|'Leads'|'Demonstrações'|'Propostas';
 const money=(v:number)=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const initial={name:'',city:'',state:'',niche:'',phone:'',website:'',source:'',storageAllowed:false};
 function App(){
@@ -89,12 +23,11 @@ function App(){
  const displayPreview=(p:Preview):Preview=>{const item=data?.leads.find(l=>l.id===p.leadId);if(!item?.id.startsWith('google-lead:'))return p;const place=googleCache[item.id.slice(12)];return place?{...p,name:place.name,headline:`Conheça ${place.name}`,description:`Uma proposta visual para ${place.name}. As informações devem ser confirmadas com a empresa.`,phone:place.phone,address:place.address}:p;};
  const openPreview=async(p:Preview)=>{if(!p.leadId.startsWith('google-lead:')){setMockup(p);return;}setBusy(true);setError('');try{const id=p.leadId.slice(12);const place=await window.sitelead.googleLeadDetails(id);setGoogleCache(old=>({...old,[id]:place}));let image:string|undefined;if(place.photos.length){try{image=await window.sitelead.googlePhoto(id);}catch{setNotice('Demonstração aberta; não foi possível carregar a foto.');}}setGoogleMock({preview:{...p,name:place.name,headline:`Conheça ${place.name}`,description:`Uma proposta visual para ${place.name}. As informações devem ser confirmadas com a empresa.`,phone:place.phone,address:place.address},image,credits:place.photos[0]?.authorAttributions??[]});}catch(e){setError(e instanceof Error?e.message:'Não foi possível carregar os dados do Google.');}finally{setBusy(false);}};
  const create=(e:React.FormEvent)=>{e.preventDefault();void action(async()=>{const item=await window.sitelead.createLead({...form,state:form.state.toUpperCase(),niche:form.niche||data?.niches[0]?.id});setSelected(item.id);setForm(initial);},'Lead cadastrado localmente.');};
- return <div className="app"><aside><div className="brand"><span className="logo">S</span><span>Site<span className="brand-light">lead</span><small>PROSPECÇÃO INTELIGENTE</small></span></div><div className="side-label">ÁREA DE TRABALHO</div><nav>{(['Buscar leads','Checklist de início','Visão geral','Leads','Demonstrações','Propostas','Configurações'] as Page[]).map((p,i)=><button key={p} className={page===p?'active':''} onClick={()=>setPage(p)}><span className="nav-icon" aria-hidden="true">{['⌕','☑','▦','◎','▣','▤','⚙'][i]}</span>{p}</button>)}</nav><div className="side-bottom"><span className="dot"/> Dados locais <small>Versão em desenvolvimento</small></div></aside>
- <main><header><div><div className="eyebrow">SITELEAD / {page.toUpperCase()}</div><h1>{page}</h1><p>{page==='Configurações'?'Configure as integrações do aplicativo.':page==='Buscar leads'?'Encontre empresas sem site cadastrado no Google Maps.':page==='Checklist de início'?'Organize os próximos passos para iniciar o negócio.':page==='Visão geral'?'Acompanhe suas oportunidades em um só lugar.':page==='Leads'?'Cadastre e acompanhe suas oportunidades.':page==='Demonstrações'?'Conceitos locais para apresentar aos seus leads.':'Prepare propostas para revisão comercial.'}</p></div><div className="header-badge">● &nbsp; Ambiente local</div></header>
+ return <div className="app"><aside><div className="brand"><span className="logo">S</span><span>Site<span className="brand-light">lead</span><small>PROSPECÇÃO INTELIGENTE</small></span></div><div className="side-label">ÁREA DE TRABALHO</div><nav>{(['Buscar leads','Visão geral','Leads','Demonstrações','Propostas','Configurações'] as Page[]).map((p,i)=><button key={p} className={page===p?'active':''} onClick={()=>setPage(p)}><span className="nav-icon" aria-hidden="true">{['⌕','▦','◎','▣','▤','⚙'][i]}</span>{p}</button>)}</nav><div className="side-bottom"><span className="dot"/> Dados locais <small>Versão em desenvolvimento</small></div></aside>
+ <main><header><div><div className="eyebrow">SITELEAD / {page.toUpperCase()}</div><h1>{page}</h1><p>{page==='Configurações'?'Configure as integrações do aplicativo.':page==='Buscar leads'?'Encontre empresas sem site cadastrado no Google Maps.':page==='Visão geral'?'Acompanhe suas oportunidades em um só lugar.':page==='Leads'?'Cadastre e acompanhe suas oportunidades.':page==='Demonstrações'?'Conceitos locais para apresentar aos seus leads.':'Prepare propostas para revisão comercial.'}</p></div><div className="header-badge">● &nbsp; Ambiente local</div></header>
  {error&&<div className="alert error" role="alert">{error}</div>}{notice&&<div className="alert success" role="status">{notice}</div>}
  {!data?<div className="panel">Carregando dados…</div>:<>
  {page==='Configurações'&&<Settings/>}
- {page==='Checklist de início'&&<BusinessChecklist/>}
  {page==='Buscar leads'&&<Discovery onMock={setGoogleMock} registered={data.googleLeadIds} onRegistered={async places=>{setGoogleCache(old=>({...old,...Object.fromEntries(places.map(x=>[x.id,x]))}));await load();}}/>}
  {page==='Visão geral'&&<><div className="metrics">{[['Leads cadastrados',data.summary.leads,'Sua base de oportunidades'],['Leads qualificados',data.summary.qualified,'Pontuação igual ou acima de 60'],['Demonstrações',data.summary.previews,'Conceitos criados localmente'],['Propostas',data.summary.proposals,'Aguardam revisão comercial']].map(([label,value,sub])=><article className="metric" key={String(label)}><div>{label}</div><strong>{value}</strong><small>{sub}</small></article>)}</div><section className="panel welcome"><div><span className="eyebrow">COMECE POR AQUI</span><h2>Organize sua próxima oportunidade</h2><p>Cadastre uma empresa e acompanhe sua presença digital, crie um conceito de site e prepare uma proposta.</p><button className="primary" onClick={()=>setPage('Leads')}>Cadastrar um lead →</button></div><div className="welcome-art">↗</div></section><section className="panel"><div className="section-title"><div><h2>Atividade recente</h2><p>Últimos leads cadastrados</p></div><button className="text-button" onClick={()=>setPage('Leads')}>Ver todos →</button></div>{data.leads.length?<LeadTable leads={data.leads.slice(0,5)} niches={data.niches} cache={googleCache} select={id=>{setSelected(id);setPage('Leads');}}/>:<div className="empty">Nenhum lead por enquanto. Comece cadastrando uma empresa.</div>}</section></>}
  {page==='Leads'&&<><GoogleRefresh ids={data.googleLeadIds} setCache={setGoogleCache}/><div className="columns"><section className="panel"><div className="section-title"><div><h2>Seus leads</h2><p>{data.leads.length} oportunidade(s) cadastrada(s)</p></div></div>{data.leads.length?<LeadTable leads={data.leads} niches={data.niches} cache={googleCache} select={setSelected}/>:<div className="empty">Sua lista está vazia.</div>}{lead&&<div className="detail"><div className="section-title"><div><h2>{leadName(lead)}</h2><p>{lead.state==='ZZ'?'Localização a atualizar':`${lead.city} · ${lead.state}`} · Pontuação {lead.score}/100</p></div><button className="text-button" onClick={()=>setSelected('')}>Fechar</button></div><LeadEditor key={lead.id} lead={lead} busy={busy} save={value=>void action(()=>window.sitelead.updateLead(lead.id,value),'Lead atualizado.')} /><div className="actions"><button disabled={busy} onClick={()=>void action(()=>window.sitelead.preview(lead.id),'Demonstração criada.')} >Criar demonstração</button><button disabled={busy} onClick={()=>void action(()=>window.sitelead.proposal(lead.id,'Essencial'),'Proposta essencial criada.')} >Criar proposta</button></div><p className="hint">A pontuação depende dos dados informados. Revise os fatos antes de qualquer contato.</p></div>}</section>
@@ -113,29 +46,6 @@ function WebsiteMockup({preview:p,close,googleImage,googleCredits,isGoogle}:{pre
  <section className="site-intro" id="mock-sobre"><div><small>APRESENTAÇÃO</small><h2>Uma presença que começa com uma boa conversa.</h2></div><div><p>{p.description}</p><p>Este é um conceito de apresentação. Conteúdo, identidade e imagens devem ser revisados com a empresa.</p></div></section>
  <section className="site-services" id="mock-servicos"><div className="site-section-heading"><div><small>O QUE FAZEMOS</small><h2>Nossos serviços</h2></div><p>Uma estrutura clara para mostrar o que sua empresa oferece.</p></div><div className="site-service-grid">{p.services.map((service,i)=><div className="site-service" key={service}><span>{String(i+1).padStart(2,'0')}</span><h3>{service}</h3><p>Informações sobre este serviço serão confirmadas com a empresa.</p></div>)}</div></section>
  <section className="site-contact" id="mock-contato"><div><small>ENTRE EM CONTATO</small><h2>Vamos conversar?</h2><p>Encontre as informações para entrar em contato.</p></div><div className="site-contact-detail"><span>{p.phone||'Telefone a confirmar'}</span><span>{p.address||'Endereço a confirmar'}</span></div></section><footer className="site-footer"><strong>{p.name}</strong><span>Prévia ilustrativa · Conteúdo sujeito à confirmação</span></footer></article></div></div>;
-}
-function BusinessChecklist(){
- const [completed,setCompleted]=useState<string[]>(()=>{try{const saved=localStorage.getItem(CHECKLIST_KEY);const parsed=saved?JSON.parse(saved):[];return Array.isArray(parsed)?parsed.filter((id):id is string=>typeof id==='string'):[];}catch{return [];}});
- useEffect(()=>{try{localStorage.setItem(CHECKLIST_KEY,JSON.stringify(completed));}catch{}},[completed]);
- const allItems=checklistStages.flatMap(stage=>stage.items),done=allItems.filter(item=>completed.includes(item.id)).length,required=allItems.filter(item=>item.required),requiredDone=required.filter(item=>completed.includes(item.id)).length,percent=Math.round(done/allItems.length*100);
- const toggle=(id:string)=>setCompleted(old=>old.includes(id)?old.filter(item=>item!==id):[...old,id]);
- const clear=()=>setCompleted([]);
- return <div className="checklist-page">
-  <section className="panel checklist-summary" aria-labelledby="checklist-summary-title">
-   <div className="checklist-summary-head"><div><span className="eyebrow">PLANO DE INÍCIO</span><h2 id="checklist-summary-title">Seu progresso</h2><p>{done} de {allItems.length} tarefas concluídas · {requiredDone} de {required.length} necessárias para começar</p></div><strong className="checklist-percent">{percent}%</strong></div>
-   <div className="progress-track" role="progressbar" aria-label="Progresso geral do checklist" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{width:`${percent}%`}}/></div>
-   <div className="readiness-row"><span className={`readiness-dot ${requiredDone===required.length?'ready':''}`} aria-hidden="true"/><span>{requiredDone===required.length?'Itens necessários marcados como concluídos. Revise se tudo está pronto para sua realidade.':`${required.length-requiredDone} itens necessários para começar ainda estão pendentes.`}</span>{done>0&&<button className="text-button checklist-reset" onClick={clear}>Limpar progresso</button>}</div>
-   {done===0&&<div className="checklist-empty" role="status"><strong>Seu checklist está pronto para começar.</strong><span>Marque uma tarefa quando ela estiver concluída. O progresso fica salvo neste dispositivo.</span></div>}
-   {done===allItems.length&&<div className="checklist-complete" role="status"><strong>Checklist concluído.</strong><span>Use esta revisão para confirmar responsabilidades e próximos passos com a equipe.</span></div>}
-  </section>
-  <div className="checklist-key" aria-label="Legenda de prioridade"><span><i className="priority-dot required-dot"/>Necessário para começar</span><span><i className="priority-dot later-dot"/>Pode vir depois</span></div>
-  <div className="checklist-stages">{checklistStages.map((stage,index)=>{const stageDone=stage.items.filter(item=>completed.includes(item.id)).length;return <details className="checklist-stage" key={stage.id} open={index===0}>
-   <summary><span className="stage-number">{String(index+1).padStart(2,'0')}</span><span className="stage-title-wrap"><strong>{stage.title}</strong><small>{stage.intro}</small></span><span className="stage-count">{stageDone}/{stage.items.length}</span><span className="stage-chevron" aria-hidden="true">⌄</span></summary>
-   <div className="stage-progress" role="progressbar" aria-label={`Progresso: ${stage.title}`} aria-valuemin={0} aria-valuemax={stage.items.length} aria-valuenow={stageDone}><span style={{width:`${stageDone/stage.items.length*100}%`}}/></div>
-   <div className="stage-items">{stage.items.map(item=>{const checked=completed.includes(item.id);return <label key={item.id} className={`checklist-item ${checked?'is-complete':''}`}><input type="checkbox" checked={checked} onChange={()=>toggle(item.id)}/><span className="checklist-item-copy"><span className="checklist-item-title">{item.label}<small className={`priority-label ${item.required?'required-label':'later-label'}`}>{item.required?'Necessário para começar':'Pode vir depois'}</small></span>{item.detail&&<span className="checklist-detail">{item.detail}</span>}</span></label>;})}</div>
-   {stageDone===0&&<p className="stage-empty">Nenhuma tarefa desta etapa foi marcada ainda.</p>}{stageDone===stage.items.length&&<p className="stage-done" role="status">Etapa concluída</p>}
-  </details>;})}</div>
- </div>;
 }
 function Settings(){
  const [configured,setConfigured]=useState(false),[key,setKey]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');

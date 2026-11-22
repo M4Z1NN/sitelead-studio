@@ -2,7 +2,6 @@
 
 ## Produtos
 - Sitelead desktop: existe em app; pesquisa Google e integrações externas ainda têm validações pendentes. Prévia local pode exportar PDF; o modelo comercial completo e padronizado ainda será implementado.
-- Checklist de início do negócio: área integrada ao app em desenvolvimento, com etapas de oferta, presença comercial, vendas, preparo do SaaS, privacidade/segurança, rotinas pós-CNPJ e entrega. Progresso persiste localmente no navegador; não atesta cumprimento de obrigações.
 - SaaS de gestão: planejado, sem aplicação funcional em saas.
 - Apresentação aos sócios: pronta em docs/projeto-web/index.html e cópia portátil docs/Apresentacao-Socios.html.
 
@@ -26,7 +25,3 @@ T001 (decisão dos sócios), T002 (especificar o PDF) e T003 (jornada do SaaS). 
 Credenciais e bases reais são locais e não compartilhadas. Publicação da apresentação por Sites ficou bloqueada pela política do terminal; o HTML portátil pode ser enviado ao sócio. O audit anterior relatou dependências vulneráveis, a tratar em tarefa específica sem correção forçada ou quebra silenciosa.
 ## Última validação
 Clone limpo: setup, check, 4 testes de regras, 4 testes de interface e sincronização do Spec Kit passaram com Node 26.13.0. A configuração remota ainda aguarda autenticação; o convite será feito por último.
-
-## Checklist de início — 21/11/2026
-Adicionada ao aplicativo uma área com oito etapas para preparar a oferta, presença comercial, vendas, SaaS para piloto, privacidade/segurança, rotinas aplicáveis após CNPJ, entrega e prontidão. Os itens distinguem tarefas necessárias para começar dos que podem vir depois. O progresso é salvo em localStorage no dispositivo e não pede dados pessoais nem conecta serviços. A etapa fiscal orienta a verificar obrigações aplicáveis, sem declarar conformidade. Interface adaptada à paleta e navegação atuais, com estados vazios/concluídos, progresso geral e por etapa e marcação por teclado.
-Validação local: `npm run check` passou com Node 26.13.0; `npm run test:e2e` passou (5 testes), incluindo marcação/persistência após reinício e largura de 390 px sem rolagem horizontal. Captura sem dados reais: `app/test-results/checklist-mobile.png` (artefato local ignorado pelo Git).
