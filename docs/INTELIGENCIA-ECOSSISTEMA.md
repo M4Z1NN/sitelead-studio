@@ -38,7 +38,7 @@ O projeto também registra como excluídos FreeLLMAPI, SupoClip, MoneyPrinterTur
 
 ## Agentes recomendados
 
-O usuário informa que já conta com agentes de **SEO** e **Design**. O repositório, por si só, não prova que esses agentes estejam configurados nele. Recomendo organizar por especialidade e contratar cada papel quando a tarefa exigir, sem criar uma equipe grande de execução autônoma desde o início.
+O usuário esclareceu que já conta com agentes de **CEO da empresa** e **Design**. O repositório, por si só, não prova que esses agentes estejam configurados nele. Recomendo organizar por especialidade e contratar cada papel quando a tarefa exigir, sem criar uma equipe grande de execução autônoma desde o início.
 
 | Prioridade | Agente/competência | Responsabilidade e saída esperada |
 | --- | --- | --- |
@@ -47,15 +47,16 @@ O usuário informa que já conta com agentes de **SEO** e **Design**. O reposit�
 | Essencial antes do SaaS | **Arquiteto(a) de software e dados** | Transformar jornada em arquitetura, entidades, tenancy, papéis, auditoria, integrações e ADRs. Expõe trade-offs antes de selecionar Supabase e evita misturar CRM de prospecção com dados operacionais. |
 | Essencial em cada entrega | **QA e automação** | Definir critérios testáveis, casos de borda, isolamento por empresa e regressões; executar checks autorizados com dados temporários e registrar evidências e limites. |
 | Essencial antes de dados reais | **Segurança, privacidade e LGPD** | Revisar minimização, finalidade, retenção, consentimento/base legal, acesso, segredos, logs, exportação e resposta a incidentes. Entrega riscos e controles para validação humana/jurídica; não substitui assessoria legal. |
-| Já existe, segundo o usuário | **SEO** | Pesquisa de intenção e palavras-chave, arquitetura de conteúdo, SEO técnico, conteúdo local e mensuração da página de captura. Deve trabalhar junto de produto e não prometer resultados de ranking. |
+| Já existe, segundo o usuário | **CEO da empresa** | Guardar a visão de negócio, priorizar objetivos, coordenar decisões entre sócios e validar modelo comercial e alocação de recursos. Decisões relevantes permanecem registradas em `docs/DECISOES.md` e são aprovadas pelos sócios. |
 | Já existe, segundo o usuário | **Design** | Identidade visual, sistema de interface, acessibilidade, experiência web e apresentação. Entrega especificações e protótipos que design/dev podem validar; não decide sozinho regras do produto. |
+| Recomendado para aquisição | **SEO** | Pesquisa de intenção e palavras-chave, arquitetura de conteúdo, SEO técnico, conteúdo local e mensuração da página de captura. Deve trabalhar junto de produto e não prometer resultados de ranking. |
 | Recomendado para a venda | **Comercial, copy e growth** | Refinar ICP, oferta, demonstração, narrativa da proposta, funil, abordagem e métricas. Trabalha com dados verificáveis e versões reais do produto; não cria depoimentos, resultados ou funções fictícias. |
 | Recomendado antes do piloto | **Implantação e sucesso do cliente** | Planejar onboarding, migração inicial, treinamento, suporte, SLAs, feedback e indicadores de ativação. Ajuda a verificar se o serviço pode ser entregue com consistência. |
 | Recomendado antes de produção | **DevOps e confiabilidade** | CI/CD, ambientes, segredos, migrações, observabilidade, backup/restauração, deploy e rollback; compara Coolify e alternativas com custo e capacidade de operação. |
 
 ### Formação mínima de trabalho
 
-Para o momento atual, a combinação enxuta é: **Produto/pesquisa + Operação de beleza + Design + SEO + Comercial**. A cada tarefa de software, envolver **Arquitetura**, **QA** e **Segurança** conforme o risco; incluir **Implantação** para validar o piloto. Não é necessário rodar todos em toda tarefa.
+Para o momento atual, a combinação enxuta é: **CEO + Design + Produto/pesquisa + Operação de beleza + Comercial**. Incluir SEO ao planejar aquisição e a página de captura. A cada tarefa de software, envolver **Arquitetura**, **QA** e **Segurança** conforme o risco; incluir **Implantação** para validar o piloto. Não é necessário rodar todos em toda tarefa.
 
 Todos devem consultar README, `AGENTS.md`, `PRODUCT.md` e documentos aplicáveis antes de recomendar ou alterar algo. A fonte compartilhada é o conteúdo versionado; nenhuma resposta deve afirmar que integração, validação ou produto existe sem evidência registrada.
 
