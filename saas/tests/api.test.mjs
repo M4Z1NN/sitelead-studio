@@ -58,6 +58,49 @@ function futureAt(hour = 12, minute = 0) {
   return date.toISOString();
 }
 
+test('chamados têm conversa, encerramento e isolamento por empresa', async t => {
+  const f = await fixture(t), a = await f.account('suporte-a'), b = await f.account('suporte-b');
+  const ticket = await a.call('/support', { method: 'POST', data: { subject: 'Agenda', description: 'Dúvida de teste' } });
+  assert.equal(ticket.status, 201);
+  const path = '/support/' + ticket.data.id;
+  const reply = () => a.call(path + '/reply', { method: 'POST', data: { message: 'Resposta de teste' } });
+  assert.equal((await reply()).status, 201);
+  assert.equal((await a.call(path)).data.messages[0].message, 'Resposta de teste');
+  assert.equal((await b.call(path)).status, 404);
+  assert.equal((await b.call('/support')).data.items.length, 0);
+  assert.equal((await a.call(path + '/close', { method: 'POST', data: {} })).status, 200);
+  assert.equal((await reply()).status, 409);
+  assert.ok((await a.call(path)).data.closed_at > 0);
+});
+
+test('conclusão gera uma única receita auditada e mantém o caixa isolado', async t => {
+  const f = await fixture(t), a = await f.account('caixa-a'), b = await f.account('caixa-b');
+  const data = await catalog(a);
+  const booking = await a.call('/appointments', { method: 'POST', data: { ...data, startAt: futureAt() } });
+  assert.equal(booking.status, 201);
+  const path = '/appointments/' + booking.data.id;
+  const complete = () => a.call(path + '/complete', { method: 'POST', data: { version: 1 } });
+  assert.equal((await complete()).status, 409);
+  const delta = 14 * 86400000;
+  f.db.prepare(`UPDATE appointments SET start_at=start_at-?, end_at=end_at-?,
+    occupied_start=occupied_start-?, occupied_end=occupied_end-? WHERE id=?`).run(delta, delta, delta, delta, booking.data.id);
+  const results = await Promise.all([complete(), complete()]);
+  assert.deepEqual(results.map(row => row.status).sort(), [200, 409]);
+  assert.equal((await a.call(path + '/cancel', { method: 'POST', data: { version: 2 } })).status, 409);
+  assert.equal((await a.call('/appointments')).data.items[0].version, 2);
+  assert.ok((await a.call('/appointments')).data.items[0].completed_at > 0);
+  const cash = (await a.call('/cash')).data.items;
+  assert.equal(cash.length, 1);
+  assert.equal(cash[0].amount_cents, 5000);
+  assert.equal(cash[0].appointment_id, booking.data.id);
+  assert.equal((await b.call('/cash')).data.items.length, 0);
+  assert.equal((await f.call(a.path + '/cash', { token: b.token })).status, 404);
+  assert.equal((await a.call('/audit')).data.items.filter(row => row.action === 'appointment.completed').length, 1);
+  assert.equal((await a.call('/cash', { method: 'POST', data: { description: 'Insumos', direction: 'expense', amountCents: 800 } })).status, 201);
+  f.db.prepare("UPDATE memberships SET role='receptionist' WHERE user_id=?").run(a.userId);
+  assert.equal((await a.call('/cash')).status, 403);
+});
+
 test('cadastro é atômico; senha e token ficam derivados; login, expiração e logout reais', async t => {
   const f = await fixture(t), a = await f.account();
   const user = f.db.prepare('SELECT * FROM users').get();

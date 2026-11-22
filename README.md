@@ -3,7 +3,7 @@
 Projeto compartilhado entre os sócios, com uso de Codex e Claude Code. **Studio OS** é o nome provisório do SaaS.
 
 - **Sitelead (`app/`)**: aplicativo desktop existente para prospecção, CRM e prévias. A nova direção é gerar propostas PDF padronizadas com a marca do cliente.
-- **SaaS (`saas/`)**: primeiro backend local multissegmento com empresas, login, cadastros mínimos e agenda. Sem interface web ou produção; [execução e limites](saas/README.md).
+- **Studio OS (`saas/`)**: produto vendido aos estabelecimentos prospectados com o Sitelead. Interface web local com empresas, catálogos, agenda e caixa. [Execução local e limites](saas/README.md) · [Inventário e paridade](docs/FEATURE_PARITY.md).
 - **Apresentação (`docs/projeto-web/index.html`)**: visão do negócio com mapas mentais. `docs/Apresentacao-Socios.html` é a cópia portátil.
 
 ## Começar em outro computador
@@ -44,7 +44,7 @@ Uma tarefa por branch, um responsável por tarefa, revisão pelo outro sócio e 
 - `npm run setup`: instala exatamente o lockfile do aplicativo.
 - `npm run check`: tipos, testes, build e sintaxe da apresentação.
 - `npm run test:e2e`: interface Electron com dados temporários; build necessário antes.
-- `npm run saas:start`: API local em 127.0.0.1:3210, sem interface web.
+- `npm run saas:start`: interface e API locais em `http://127.0.0.1:3210`. Use uma conta criada no Sitelead local.
 - `npm run saas:test`: integração HTTP e concorrência SaaS com dados temporários; incluídos no check.
 - `npm run tools:sync`: obtém checkouts externos nas revisões do manifesto.
 - `npm run tools:verify`: verifica versões e preserva qualquer alteração local.

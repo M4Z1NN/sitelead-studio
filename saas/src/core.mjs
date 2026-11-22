@@ -64,6 +64,8 @@ const permissions = {
   catalog: ['owner', 'manager'],
   scheduling: ['owner', 'manager', 'receptionist'],
   audit: ['owner'],
+  finance: ['owner', 'manager', 'finance'],
+  support: ['owner', 'manager', 'receptionist', 'professional', 'finance'],
 };
 export class Core {
   constructor(db) { this.db = db; }
@@ -131,10 +133,15 @@ export class Core {
     return row;
   }
   list(context, collection, offset = 0) {
-    this.permit(context, collection === 'audit_logs' ? 'audit' : 'read');
-    requireThat(['units', 'customers', 'services', 'professionals', 'appointments', 'audit_logs'].includes(collection), 'Coleção inválida.', 404);
+    this.permit(context, collection === 'audit_logs' ? 'audit' : collection === 'cash_entries' ? 'finance' : 'read');
+    requireThat(['units', 'customers', 'services', 'professionals', 'appointments', 'audit_logs', 'cash_entries'].includes(collection), 'Coleção inválida.', 404);
     integer(offset, 'Deslocamento', 0, 10000000);
-    const order = collection === 'appointments' ? 'start_at,id' : collection === 'audit_logs' ? 'created_at,id' : 'id';
+    if (collection === 'appointments') {
+      return this.db.prepare(`SELECT a.*, c.posted_at AS completed_at FROM appointments a LEFT JOIN cash_entries c
+        ON c.organization_id=a.organization_id AND c.appointment_id=a.id
+        WHERE a.organization_id=? ORDER BY a.start_at,a.id LIMIT 100 OFFSET ?`).all(context.organizationId, offset);
+    }
+    const order = collection === 'audit_logs' ? 'created_at,id' : collection === 'cash_entries' ? 'posted_at DESC,id' : 'id';
     return this.db.prepare(`SELECT * FROM ${collection} WHERE organization_id=? ORDER BY ${order} LIMIT 100 OFFSET ?`).all(context.organizationId, offset);
   }
   create(context, collection, input) {
@@ -173,6 +180,7 @@ export class Core {
     return transaction(this.db, () => {
       const previous = previousId ? this.must(context, 'appointments', previousId) : undefined;
       if (previous) {
+        this.requireOpen(context, previous.id);
         integer(data.version, 'Versão', 1, Number.MAX_SAFE_INTEGER);
         requireThat(previous.version === data.version && previous.status === 'confirmed', 'Agendamento alterado ou cancelado; atualize a agenda.', 409);
       }
@@ -207,10 +215,89 @@ export class Core {
     integer(data.version, 'Versão', 1, Number.MAX_SAFE_INTEGER);
     return transaction(this.db, () => {
       const old = this.must(context, 'appointments', id);
+      this.requireOpen(context, id);
       requireThat(old.version === data.version && old.status === 'confirmed', 'Agendamento alterado ou cancelado; atualize a agenda.', 409);
       this.db.prepare("UPDATE appointments SET status='cancelled',version=version+1 WHERE organization_id=? AND id=?").run(context.organizationId, id);
       this.audit(context, 'appointment.cancelled', id);
       return this.must(context, 'appointments', id);
+    });
+  }
+  requireOpen(context, appointmentId) {
+    const entry = this.db.prepare('SELECT 1 FROM cash_entries WHERE organization_id=? AND appointment_id=?')
+      .get(context.organizationId, appointmentId);
+    requireThat(!entry, 'Atendimento já concluído.', 409);
+  }
+  support(context, method, id, operation, input, offset = 0) {
+    this.permit(context, 'support');
+    const org = context.organizationId;
+    if (method === 'GET' && !id) {
+      integer(offset, 'Deslocamento', 0, 10000000);
+      return { items: this.db.prepare(`SELECT * FROM support_tickets WHERE organization_id=?
+        ORDER BY created_at DESC, id LIMIT 100 OFFSET ?`).all(org, offset), limit: 100, offset };
+    }
+    if (method === 'GET' && id && !operation) {
+      const ticket = this.must(context, 'support_tickets', id);
+      const messages = this.db.prepare(`SELECT id,message,posted_at FROM support_messages
+        WHERE organization_id=? AND ticket_id=? ORDER BY posted_at,id`).all(org, id);
+      return { ...ticket, messages };
+    }
+    requireThat(method === 'POST', 'Rota não encontrada.', 404);
+    return transaction(this.db, () => {
+      if (!id) {
+        const data = object(input, ['subject', 'description']);
+        const ticketId = randomUUID();
+        this.db.prepare('INSERT INTO support_tickets VALUES(?,?,?,?,?,NULL,?)').run(
+          org, ticketId, text(data.subject, 'Assunto'), text(data.description, 'Descrição', 1, 3000), Date.now(), context.userId);
+        this.audit(context, 'support.opened', ticketId);
+        return this.must(context, 'support_tickets', ticketId);
+      }
+      const ticket = this.must(context, 'support_tickets', id);
+      requireThat(ticket.closed_at === null, 'Chamado já encerrado.', 409);
+      if (operation === 'reply') {
+        const data = object(input, ['message']);
+        const messageId = randomUUID();
+        this.db.prepare('INSERT INTO support_messages VALUES(?,?,?,?,?,?)').run(
+          org, id, messageId, text(data.message, 'Mensagem', 1, 3000), Date.now(), context.userId);
+        this.audit(context, 'support.replied', id);
+        return { id: messageId };
+      }
+      requireThat(operation === 'close', 'Rota não encontrada.', 404);
+      requireThat(ticket.author_id === context.userId || ['owner', 'manager'].includes(context.role), 'Permissão insuficiente.', 403);
+      object(input, []);
+      this.db.prepare('UPDATE support_tickets SET closed_at=? WHERE organization_id=? AND id=?').run(Date.now(), org, id);
+      this.audit(context, 'support.closed', id);
+      return this.must(context, 'support_tickets', id);
+    });
+  }
+  postCash(context, input) {
+    this.permit(context, 'finance');
+    const data = object(input, ['description', 'direction', 'amountCents']);
+    requireThat(['income', 'expense'].includes(data.direction), 'Tipo de lançamento inválido.');
+    const description = text(data.description, 'Descrição');
+    const amount = integer(data.amountCents, 'Valor em centavos', 1, 100000000);
+    return transaction(this.db, () => this.insertCash(context, description, data.direction, amount, null));
+  }
+  insertCash(context, description, direction, amount, appointmentId) {
+    const id = randomUUID();
+    this.db.prepare('INSERT INTO cash_entries VALUES(?,?,?,?,?,?,?)')
+      .run(context.organizationId, id, appointmentId, description, direction, amount, Date.now());
+    this.audit(context, 'cash.posted', id, { appointmentId });
+    return this.must(context, 'cash_entries', id);
+  }
+  complete(context, id, input) {
+    this.permit(context, 'finance');
+    const data = object(input, ['version']);
+    integer(data.version, 'Versão', 1, Number.MAX_SAFE_INTEGER);
+    return transaction(this.db, () => {
+      const row = this.must(context, 'appointments', id);
+      this.requireOpen(context, id);
+      requireThat(row.version === data.version && row.status === 'confirmed', 'Agendamento alterado ou cancelado; atualize a agenda.', 409);
+      requireThat(row.end_at <= Date.now(), 'Aguarde o fim do horário agendado para concluir.', 409);
+      const service = this.must(context, 'services', row.service_id);
+      const entry = this.insertCash(context, service.name, 'income', row.price_cents, id);
+      this.db.prepare('UPDATE appointments SET version=version+1 WHERE organization_id=? AND id=?').run(context.organizationId, id);
+      this.audit(context, 'appointment.completed', id, { cashEntryId: entry.id });
+      return entry;
     });
   }
 }

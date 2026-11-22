@@ -11,9 +11,10 @@ domínios, decidir tipagem e extrair módulos de core.mjs.
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| saas/src/server.mjs | HTTP, limites, Bearer, rotas e respostas seguras |
+| saas/src/server.mjs | HTTP, limites, Bearer, API e lista explícita de arquivos web de mesma origem |
 | saas/src/core.mjs | Identity, Tenancy, Organizations, cadastros, Scheduling e Audit |
-| saas/src/database.mjs | Migração local v1, integridade e transações |
+| saas/src/database.mjs | Migrações locais v1/v2, integridade e transações |
+| saas/web | Interface nativa HTML, CSS e módulos JavaScript |
 | saas/tests | Contrato HTTP, autorização, persistência e disputa entre conexões |
 
 Fluxo: token → usuário ativo → vínculo/empresa ativos → permissão → validação
@@ -38,10 +39,10 @@ banco. Produção deverá provar isolamento no banco e no backend.
 
 ## Transporte local e segurança
 
-CLI fixa bind 127.0.0.1, porta padrão 3210. Rejeita Host externo, Origin e
-Sec-Fetch-Site. Sem cookies, proxy implícito ou CORS. Token deve ficar em memória
-no cliente de API, sem localStorage/log. Frontend futuro precisa de sessão web
-same-origin e política CSRF testadas; não remover restrições apenas para fetch.
+CLI fixa bind 127.0.0.1, porta padrão 3210. A interface é servida pela mesma
+origem. O servidor valida Host, Origin e Sec-Fetch-Site. A interface mantém o
+Bearer em memória, sem cookies, armazenamento web ou CORS. O servidor continua
+voltado à execução local.
 
 JSON até 16 KiB, cabeçalhos até 8 KiB, prazos HTTP; 300 requisições e 20 tentativas
 de autenticação/IP/15 minutos; quatro derivações simultâneas; mapa até 10 mil

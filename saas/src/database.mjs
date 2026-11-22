@@ -8,7 +8,7 @@ export function openDatabase(file) {
   const db = new DatabaseSync(file);
   db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;');
   const version = db.prepare('PRAGMA user_version').get().user_version;
-  if (version > 1) { db.close(); throw new Error('Versão de banco não suportada.'); }
+  if (version > 3) { db.close(); throw new Error('Versão de banco não suportada.'); }
   if (version === 0) {
     db.exec(`BEGIN IMMEDIATE;
       CREATE TABLE users (
@@ -102,6 +102,38 @@ export function openDatabase(file) {
       PRAGMA user_version=1;
       COMMIT;`);
   }
+  transaction(db, () => {
+    if (db.prepare('PRAGMA user_version').get().user_version >= 2) return;
+    db.exec(`CREATE TABLE cash_entries (
+      organization_id TEXT NOT NULL REFERENCES organizations(id), id TEXT NOT NULL,
+      appointment_id TEXT, description TEXT NOT NULL,
+      direction TEXT NOT NULL CHECK(direction IN ('income','expense')),
+      amount_cents INTEGER NOT NULL CHECK(amount_cents >= 0),
+      posted_at INTEGER NOT NULL,
+      PRIMARY KEY(organization_id,id), UNIQUE(organization_id,appointment_id),
+      FOREIGN KEY(organization_id,appointment_id) REFERENCES appointments(organization_id,id),
+      CHECK(appointment_id IS NULL OR direction='income')
+    ) STRICT;
+    CREATE INDEX cash_entries_period ON cash_entries(organization_id,posted_at);
+    PRAGMA user_version=2;`);
+  });
+  transaction(db, () => {
+    if (db.prepare('PRAGMA user_version').get().user_version >= 3) return;
+    db.exec(`CREATE TABLE support_tickets (
+      organization_id TEXT NOT NULL REFERENCES organizations(id), id TEXT NOT NULL,
+      subject TEXT NOT NULL, description TEXT NOT NULL, created_at INTEGER NOT NULL,
+      closed_at INTEGER, author_id TEXT NOT NULL REFERENCES users(id),
+      PRIMARY KEY(organization_id,id)
+    ) STRICT;
+    CREATE INDEX support_tickets_date ON support_tickets(organization_id,created_at);
+    CREATE TABLE support_messages (
+      organization_id TEXT NOT NULL, ticket_id TEXT NOT NULL, id TEXT NOT NULL,
+      message TEXT NOT NULL, posted_at INTEGER NOT NULL, author_id TEXT NOT NULL REFERENCES users(id),
+      PRIMARY KEY(organization_id,ticket_id,id),
+      FOREIGN KEY(organization_id,ticket_id) REFERENCES support_tickets(organization_id,id)
+    ) STRICT;
+    PRAGMA user_version=3;`);
+  });
   return db;
 }
 

@@ -27,3 +27,5 @@ Trabalho paralelo inicial sugerido: uma pessoa em T002; outra em T003. As decis�
 | T016 | Excluir itens do CRM desktop | Revisão | Codex | Lixeira em cada item com ícone Lucide, confirmação na interface pelo Dialog do UI SDK e exclusão transacional no SQLite. `npm.cmd run build` concluído e `npm.cmd run test:e2e` com 4 testes aprovados, incluindo foco em Cancelar, Escape, exclusão das três entidades e persistência após reinício. |
 
 | T017 | Aplicar a paleta do checklist ao Sitelead | Revisão | Codex | CSS analisado com PostCSS e oito pares de contraste verificados. `npm.cmd run build` concluído. Playwright confirmou as cores renderizadas do fundo, painel e botão principal em um perfil temporário. |
+
+| T019 | Referência Salon e núcleo web Sitelead | Em andamento | Codex | REA para observação autorizada; Node/SQLite e API existentes para persistência; interface nativa sem nova cadeia de build; Playwright instalado para aceite. PostgreSQL, integrações e deploy dependem de decisões e validações próprias. Evidências em REA_ANALYSIS.md. |

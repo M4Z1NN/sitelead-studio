@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studio OS</title>
+  <link rel="stylesheet" href="/sitelead.css">
+  <script src="/sitelead.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#principal">Pular para o conteúdo</a>
+  <header><a class="brand" href="/">Studio <span>OS</span></a></header>
+  <main id="principal" tabindex="-1">
+    <p id="feedback" role="status"></p>
+    <section id="access" class="panel access">
+      <h1>Entre na sua empresa</h1>
+      <form id="login">
+        <label>E-mail<input type="email" name="email" autocomplete="username" required></label>
+        <label>Senha<input type="password" name="password" autocomplete="current-password" required></label>
+        <button>Entrar</button>
+      </form>
+      <details>
+        <summary>Criar empresa</summary>
+        <form id="register">
+          <label>Empresa<input name="organizationName" required maxlength="180" autocomplete="organization"></label>
+          <label>Segmento<select name="segment" required></select></label>
+          <label>E-mail<input type="email" name="email" autocomplete="username" required></label>
+          <label>Senha (mínimo 12 caracteres)<input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+          <button>Criar empresa</button>
+        </form>
+      </details>
+    </section>
+    <section id="workspace" hidden>
+      <aside class="workspace-nav">
+        <nav id="navigation" aria-label="Gestão da empresa"></nav>
+      </aside>
+      <div class="workspace-content">
+        <div class="toolbar workspace-toolbar">
+          <label>Empresa<select id="organization"></select></label>
+          <button id="logout" class="secondary">Sair</button>
+        </div>
+        <section id="view" aria-busy="false"></section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

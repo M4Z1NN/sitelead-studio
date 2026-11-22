@@ -2,7 +2,7 @@
 
 ## Produtos
 - Sitelead desktop: existe em app; prospecção agora usa Google Maps Scraper local (T015); integrações restantes ainda têm validações pendentes. Prévia local pode exportar PDF; o modelo comercial completo e padronizado ainda será implementado.
-- SaaS de gestão: primeiro backend local em saas, com empresa, login/logout, vínculos, cadastros mínimos e agenda individual por API. Sem interface web, banco de produção ou integrações externas. Escopo em SAAS_PRODUCT_SPEC.md e IMPLEMENTATION_ROADMAP.md.
+- SaaS de gestão: interface web e API locais em saas, com empresa, login/logout, cadastros básicos, agenda individual e caixa. Produção e integrações externas seguem pendentes. Estado por módulo em [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 - Fluxograma e mapa funcional separados em `docs/FLUXOGRAMA-SAAS.md`: visão proposta de módulos e jornadas, pendente de revisão dos sócios; não representa funcionalidades implementadas.
 - Verificação dessa documentação: `npm run check` passou em 11/11/2026 (tipos, quatro testes locais, build e sintaxe da apresentação). Os diagramas não foram renderizados visualmente nem houve testes de um SaaS funcional.
 - Apresentação aos sócios: pronta em docs/projeto-web/index.html e cópia portátil docs/Apresentacao-Socios.html.

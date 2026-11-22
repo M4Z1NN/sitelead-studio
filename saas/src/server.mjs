@@ -1,10 +1,17 @@
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { openDatabase } from './database.mjs';
 import { Core, ApiError, requireThat, segments } from './core.mjs';
 
-// Serviço de desenvolvimento local: não aceita bind público, cookies ou proxy implícito.
+const assets = new Map([
+  ['/', ['index.html', 'text/html']],
+  ['/sitelead.js', ['sitelead.js', 'text/javascript']],
+  ['/sitelead.css', ['sitelead.css', 'text/css']],
+]);
+
+// Serviço de desenvolvimento local com interface de mesma origem.
 export function createSaasServer({ file = ':memory:', rateLimit = 300, authLimit = 20 } = {}) {
   const db = openDatabase(file), core = new Core(db), buckets = new Map();
   let authInFlight = 0;
@@ -27,11 +34,24 @@ export function createSaasServer({ file = ':memory:', rateLimit = 300, authLimit
     };
     try {
       requireThat(/^127\.0\.0\.1:\d+$/.test(req.headers.host ?? ''), 'Host não autorizado.', 403);
-      requireThat(!req.headers.origin && !req.headers['sec-fetch-site'], 'Use o cliente de API local.', 403);
+      const origin = `http://${req.headers.host}`;
+      requireThat(!req.headers.origin || req.headers.origin === origin, 'Origem não autorizada.', 403);
+      requireThat([undefined, 'same-origin', 'none'].includes(req.headers['sec-fetch-site']), 'Origem não autorizada.', 403);
       throttle(req.socket.remoteAddress, rateLimit);
       const url = new URL(req.url, 'http://127.0.0.1');
       requireThat([...url.searchParams.keys()].every(key => key === 'offset'), 'Filtro desconhecido.');
       const method = req.method, path = url.pathname;
+      if (method === 'GET' && assets.has(path)) {
+        const [file, type] = assets.get(path);
+        const content = readFileSync(new URL(`../web/${file}`, import.meta.url));
+        res.writeHead(200, {
+          'Content-Type': `${type}; charset=utf-8`,
+          'X-Content-Type-Options': 'nosniff',
+          'Cache-Control': 'no-store',
+          'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
+        });
+        return res.end(content);
+      }
       if (method === 'GET' && path === '/health') return reply(200, { status: 'ok', mode: 'local-development' });
       if (method === 'GET' && path === '/api/segments') return reply(200, segments);
       if (method === 'POST' && ['/api/auth/register', '/api/auth/login'].includes(path)) {
@@ -47,20 +67,33 @@ export function createSaasServer({ file = ':memory:', rateLimit = 300, authLimit
       const identity = core.authenticate(matchToken?.[1]);
       if (method === 'POST' && path === '/api/auth/logout') { core.logout(identity); return reply(200, { ok: true }); }
       if (method === 'GET' && path === '/api/organizations') return reply(200, core.organizations(identity));
-      const match = /^\/api\/organizations\/([a-z0-9-]+)\/(units|customers|services|professionals|appointments|audit)(?:\/([a-z0-9-]+)\/(reschedule|cancel))?$/.exec(path);
+      const supportMatch = /^\/api\/organizations\/([a-z0-9-]+)\/support(?:\/([a-z0-9-]+)(?:\/(reply|close))?)?$/.exec(path);
+      if (supportMatch) {
+        const [, organizationId, id, operation] = supportMatch;
+        const context = core.context(identity, organizationId);
+        const data = method === 'POST' ? await body(req) : undefined;
+        const offset = url.searchParams.get('offset') ?? '0';
+        requireThat(/^\d{1,8}$/.test(offset), 'Deslocamento inválido.');
+        return reply(method === 'POST' && (!id || operation === 'reply') ? 201 : 200,
+          core.support(context, method, id, operation, data, Number(offset)));
+      }
+      const match = /^\/api\/organizations\/([a-z0-9-]+)\/(units|customers|services|professionals|appointments|audit|cash)(?:\/([a-z0-9-]+)\/(reschedule|cancel|complete))?$/.exec(path);
       requireThat(match, 'Rota não encontrada.', 404);
       const [, organizationId, collection, id, operation] = match;
       const context = core.context(identity, organizationId);
       if (method === 'GET' && !id) {
         const offset = url.searchParams.get('offset') ?? '0';
         requireThat(/^\d{1,8}$/.test(offset), 'Deslocamento inválido.');
-        return reply(200, { items: core.list(context, collection === 'audit' ? 'audit_logs' : collection, Number(offset)), limit: 100, offset: Number(offset) });
+        const table = { audit: 'audit_logs', cash: 'cash_entries' }[collection] ?? collection;
+        return reply(200, { items: core.list(context, table, Number(offset)), limit: 100, offset: Number(offset) });
       }
       if (method === 'POST' && collection === 'appointments') {
         const data = await body(req);
         if (operation === 'cancel') return reply(200, core.cancel(context, id, data));
+        if (operation === 'complete') return reply(200, core.complete(context, id, data));
         if (!id || operation === 'reschedule') return reply(id ? 200 : 201, core.schedule(context, data, id));
       }
+      if (method === 'POST' && !id && collection === 'cash') return reply(201, core.postCash(context, await body(req)));
       if (method === 'POST' && !id && ['units', 'customers', 'services', 'professionals'].includes(collection)) {
         return reply(201, core.create(context, collection, await body(req)));
       }
@@ -95,7 +128,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   requireThat(Number.isInteger(port) && port > 0 && port < 65536, 'Porta inválida.');
   const file = resolve('.runtime/saas/local.sqlite');
   const { server } = createSaasServer({ file });
-  server.listen(port, '127.0.0.1', () => console.log(`SaaS API local: http://127.0.0.1:${port} (sem interface web)`));
+  server.listen(port, '127.0.0.1', () => console.log(`Studio OS local: http://127.0.0.1:${port}`));
   server.on('error', () => { console.error('Não foi possível iniciar a API local.'); process.exitCode = 1; });
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => { server.close(); server.closeIdleConnections(); });
 }

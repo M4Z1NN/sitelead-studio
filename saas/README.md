@@ -1,7 +1,7 @@
-# SaaS multissegmento — backend local
+# Studio OS — execução local
 
-Primeiro backend Node 26.13: empresa/login, cadastros mínimos e agenda individual.
-Sem interface web, implantação de produção ou dependência nova para instalar.
+Node 26.13 serve a interface web e a API local de empresa, conta, catálogos,
+agenda individual e caixa. Para abrir a interface, use http://127.0.0.1:3210/.
 Sitelead desktop permanece em app, com dados/credenciais separados.
 
 Da raiz em PowerShell:
@@ -13,9 +13,10 @@ npm.cmd run saas:start
 
 API: http://127.0.0.1:3210. GET /health informa modo local.
 Banco: .runtime/saas/local.sqlite, ignorado pelo Git. SAAS_PORT troca porta;
-bind permanece no loopback. Use cliente HTTP local, sem Origin/cookies.
+bind permanece no loopback. A interface usa a mesma origem e a API também
+aceita clientes HTTP locais.
 Guarde token Bearer em memória; não registrar senha/token em logs ou arquivos.
-Não use senhas reais de outras contas. Navegador/CORS não são suportados ainda.
+Crie credenciais exclusivas para a conta local. Recarregar a página exige novo login.
 
 | Método/rota | Entrada JSON / saída |
 | --- | --- |
@@ -31,6 +32,8 @@ Não use senhas reais de outras contas. Navegador/CORS não são suportados aind
 | GET/POST /api/organizations/{id}/appointments | Lista / reserva com unitId, customerId, professionalId, serviceId, startAt |
 | POST /api/organizations/{id}/appointments/{appointmentId}/reschedule | startAt e version atual |
 | POST /api/organizations/{id}/appointments/{appointmentId}/cancel | version atual |
+| POST /api/organizations/{id}/appointments/{appointmentId}/complete | version atual; após o fim do atendimento; retorna receita |
+| GET/POST /api/organizations/{id}/cash | Lista / grava description, direction e amountCents |
 | GET /api/organizations/{id}/audit | Histórico, somente proprietário |
 
 Rotas empresariais exigem Bearer. Listas retornam {items,limit:100,offset};
@@ -51,6 +54,10 @@ Cadastro cria proprietário/unidade principal. Sem convite, e-mail verificado,
 recuperação/MFA; profissional em uma unidade, reserva de um serviço. Sem
 salas/equipamentos, grupos, pagamentos, prontuários, WhatsApp ou IA.
 SQLite não oferece RLS; este servidor não deve ser implantado como SaaS público.
+
+O teste web usa as dependências instaladas por `npm run setup` e o Google Chrome.
+Veja [API](../docs/API.md), [banco](../docs/DATABASE.md) e
+[paridade com a referência](../docs/FEATURE_PARITY.md).
 
 Documentos: [auditoria](../docs/PROJECT_AUDIT.md),
 [especificação](../docs/SAAS_PRODUCT_SPEC.md),
