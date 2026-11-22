@@ -1,5 +1,64 @@
 # Preparacao do Sitelead
 
+## UI SDK da Vercel — integração no desktop
+
+Graphify consultado para localizar o fluxo de demonstração. Skill oficial em
+`tools/vercel-ui/packages/core/skills/ui-sdk/SKILL.md`, documentação do Dialog
+instalado e skills locais React, interface e Playwright aplicadas.
+O checkout é fixado no manifesto e pode ser recriado por
+`npm.cmd run tools:sync -- --only vercel-ui`. Nesta máquina, foi clonado
+com `git clone https://github.com/vercel-labs/ui.git tools/vercel-ui`.
+
+`npm.cmd install --prefix app --save-exact @ui-sdk/react @ui-sdk/core --no-audit --no-fund`
+instalou ambos em 0.1.0-beta.13 e atualizou o lockfile do app. A primeira
+aplicação é o diálogo da demonstração com navegação por teclado e retorno do
+foco. `npm.cmd run check`, `npm.cmd run build` e `npm.cmd run test:e2e`
+validados, incluindo exportação PDF com perfil temporário. O Vite emitiu avisos
+ao empacotar diretivas e comentários do SDK. O npm relatou scripts de instalação
+bloqueados pela configuração existente. O build e os testes rodaram sem
+alterar a configuração de aprovações.
+
+## Graphify — 19/11/2026
+
+Checkout independente em `tools/graphify`, fixado no manifesto. A CLI 0.9.112
+foi instalada a partir desse checkout com Python 3.12.14 em
+`.runtime/graphify-venv`. Para reproduzir a partir da raiz, com Python 3.12 no PATH:
+
+```powershell
+npm.cmd run tools:sync -- --only graphify
+python -m venv .runtime/graphify-venv
+& ./.runtime/graphify-venv/Scripts/python.exe -m pip --disable-pip-version-check install --no-cache-dir ./tools/graphify
+$env:GRAPHIFY_BACKEND = 'none'
+$env:GRAPHIFY_OUT = '.runtime/graphify-out'
+$env:PYTHONUTF8 = '1'
+& ./.runtime/graphify-venv/Scripts/graphify.exe extract . --code-only --exclude tools --exclude .runtime --exclude .agents --exclude .claude --exclude .codex --exclude .aws
+& ./.runtime/graphify-venv/Scripts/graphify.exe cluster-only .
+& ./.runtime/graphify-venv/Scripts/graphify.exe explain Proposal --graph .runtime/graphify-out/graph.json
+```
+
+Nesta máquina, o clone foi feito com `git clone`, e a criação do ambiente
+usou o caminho absoluto do Python disponível no runtime local. Foram executados
+pip, extract, cluster-only, query e explain. A análise estática examinou
+36 arquivos de código e gerou 369 nós, 725 relações e 22 comunidades.
+Sete arquivos de código ficaram sem símbolos extraídos, incluindo o preload.
+O relatório Markdown, o HTML navegável e o JSON ficam em `.runtime/graphify-out`.
+Os documentos do produto foram consultados à parte. A execução usou zero
+tokens no Graphify e dispensou hooks e instalação de integração com assistentes.
+Esta execução valida a ferramenta de análise, sem rodar testes de produto.
+
+O mapa funcional do SaaS combina a consulta ao Graphify para a API existente,
+o fluxograma, a especificação e o roadmap para os processos planejados.
+O catálogo em `docs/Mapa-SaaS-processos.txt` alimenta o exportador HTML
+da mesma versão do Graphify. Execute na raiz:
+
+```powershell
+& ./.runtime/graphify-venv/Scripts/python.exe scripts/gerar-mapa-saas.py
+```
+
+Abra `.runtime/mapa-saas/graph.html`. O visualizador usa vis-network via CDN,
+assim como o HTML técnico do Graphify. O catálogo versionado pode ser atualizado
+sem alterar o checkout externo. O HTML gerado fica fora do Git.
+
 ## Diretriz de aproveitamento dos recursos — T014 — 12/11/2026
 
 Criada branch docs/T014-uso-dos-recursos sobre a T013, preservando o código.
@@ -151,3 +210,86 @@ CLI autenticada como M4Z1NN. Repositório privado sitelead-studio criado; main, 
 
 ## Revisão das quatro skills — 11/11/2026
 Skill-creator quick_validate.py aprovou quatro skills canônicas e quatro entradas Claude; destinos dos links e SHA-256 da cópia de regras Vercel conferidos. npm run check passou (tipos, quatro testes, build, sintaxe da apresentação). Nenhuma alteração no código do app nem execução de E2E nesta revisão. Claude Code não foi iniciado; descoberta validada por estrutura documentada, sem afirmar teste comportamental real.
+
+## Google Maps Scraper — 13/11/2026 (T015)
+Docker Desktop iniciado; imagem oficial v1.18.2 obtida, digest fixado em
+docker-compose.scraper.yml. npm.cmd run scraper:start criou serviço apenas
+em 127.0.0.1:3211 (8080 já ocupada). Sem proxy pago ou chave Places.
+Primeira coleta real gravou CSV mas bloqueou em Playwright browserContext.Close
+(stack Go em .runtime). Após desativar page reuse e limitar pool a 1, segunda
+coleta terminou Status ok: 20 empresas examinadas, 2 sem website informado,
+aproximadamente 33s. Adaptador discover leu CSV real e retornou os resultados;
+não foram cadastrados no perfil real do usuário.
+
+npm.cmd run check passou: tipos, 7 testes locais (jobs/CSV/falhas/timeout,
+foto, CRM e campanha sem custo Places), build, 11 cenários SaaS e apresentação.
+npm.cmd run test:e2e passou: 4 Electron; incluindo scraper simulado, chave
+antiga sentinela preservada, cadastro sem duplicatas, persistência, foto/PDF
+e erro offline. Captura da busca inspecionada visualmente.
+npm.cmd run tools:verify aprovou oito checkouts. Sem alteração nos lockfiles,
+serviços SaaS ou credenciais reais. MAPS-SCRAPER.md contém execução e limites.
+
+## Google Maps Scraper nativo — 21/11/2026
+
+O serviço padrão passou a usar o executável oficial v1.18.2 para Windows x64.
+O script baixa o arquivo e verifica o SHA-256 antes de executá-lo. Rode
+`npm.cmd run scraper:start` para iniciar em segundo plano, `npm.cmd run scraper:logs`
+para diagnóstico e `npm.cmd run scraper:stop` para parar. Os comandos continuam
+usando a porta 3211 somente em loopback.
+
+Na transição, foi executado `docker compose -f docker-compose.scraper.yml stop scraper`.
+O histórico do contêiner ficou em `.runtime/maps-scraper`. O serviço nativo usa
+`.runtime/maps-scraper-windows` e o Sitelead continua usando seu banco de CRM local.
+
+## Instalador Windows da T015 — 21/11/2026
+
+Checkout sincronizado com `origin/feat/T015-maps-scraper` no commit
+`430ae692ebd28c61639b44e0e2706df1960c9b5a`. O Node v26.13.0 portátil e o npm
+11.20.0 foram executados por caminho explícito em `.runtime/node-v26.13.0-win-x64`.
+O Sitelead do checkout principal estava aberto usando `%APPDATA%/siteprospect-ai`;
+por isso `npm ci --prefix app` falhou ao remover a DLL de Electron em uso (EPERM).
+Para preservar a janela, a instalação e os checks foram feitos no worktree
+isolado `../sitelead-studio-package-430ae69`, no mesmo commit, com o lockfile.
+
+Comandos executados no worktree, a partir do PowerShell, usando o runtime portátil
+do checkout principal (`../sitelead-studio/.runtime/node-v26.13.0-win-x64`):
+
+```powershell
+$portableDir = '..\sitelead-studio\.runtime\node-v26.13.0-win-x64'
+$node = Join-Path $portableDir 'node.exe'
+$npmCli = Join-Path $portableDir 'node_modules\npm\bin\npm-cli.js'
+& $node $npmCli ci --prefix app
+& $node $npmCli run check
+$env:PATH = "$portableDir;$env:PATH"
+& $node $npmCli run test:e2e
+& $node $npmCli --prefix app run package
+```
+
+`npm ci` concluiu no worktree; reportou 8 vulnerabilidades (7 moderadas, 1 alta)
+e scripts de instalação bloqueados pela política existente; nenhuma correção ou
+aprovação foi feita. `npm run check` passou: typecheck, 7 testes desktop, build,
+11 testes SaaS e sintaxe da apresentação. `npm run test:e2e` passou com 4 testes
+Electron, dados temporários e integrações simuladas. O empacotamento gerou NSIS
+x64; o builder usou ícone padrão e não assinou o executável.
+
+No checkout principal, a tentativa inicial de `run check` falhou no typecheck
+com TS2307 para `@ui-sdk/react/dialog` e `@ui-sdk/react/combobox`. A instalação
+seguinte falhou com EPERM na DLL em uso; os checks aprovados foram repetidos
+somente após a instalação limpa no worktree isolado.
+
+Instalador copiado para `app/release/SiteProspect AI Setup 0.1.0.exe`;
+SHA-256 `3CBD6D3EF86DB68C961117233A26B8431639A0A510358F2FE771ED25E8BD39F8`
+(131651667 bytes), igual ao original do worktree. O instalador não foi publicado,
+instalado ou aberto. A tentativa interrompida de `npm ci` deixou incompletas as
+dependências ignoradas do checkout principal. Para preservá-las enquanto o app
+permanecia aberto, copiei somente os 11373 arquivos ausentes do `node_modules`
+limpo do worktree; 6533 caminhos existentes foram mantidos e nenhuma cópia
+falhou. A DLL bloqueada não foi substituída e seu SHA-256 coincide com o do
+worktree. `npm ls --prefix app --depth=0` confirmou as dependências diretas.
+Se for necessário reconstruir a instalação depois, feche o Sitelead e execute
+`run setup` com o Node/npm portáteis:
+
+```powershell
+$portableDir = '.runtime/node-v26.13.0-win-x64'
+& "$portableDir/node.exe" "$portableDir/node_modules/npm/bin/npm-cli.js" run setup
+```

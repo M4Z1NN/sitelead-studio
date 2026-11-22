@@ -10,6 +10,18 @@ O Sitelead é nossa ferramenta comercial. O cliente compra site + SaaS de gestã
 4. Registre responsável e estado da tarefa. Não iniciar trabalho concorrente nos mesmos arquivos sem combinar.
 
 ## Durante o trabalho
+### Graphify como ponto de partida
+Consulte o grafo do Sitelead ao iniciar trabalhos sobre o projeto, incluindo
+status, planejamento, implementação e revisão. Use o relatório para a visão
+geral e `graphify query` ou `graphify explain` para localizar fluxos,
+dependências e testes. Compare o commit do relatório com o checkout e
+reextraia o grafo se as mudanças afetarem a análise.
+
+Confirme as relações relevantes no código e complemente o grafo com a
+documentação do produto, o Git e os resultados de testes conforme a tarefa.
+Para decisões dos sócios, apresente os fluxos em linguagem de negócio.
+Os comandos de instalação e geração local estão em [setup.md](setup.md).
+
 ### Aproveitamento obrigatório dos recursos
 Diretriz do usuário em 12/11/2026, válida para todas as solicitações e mensagens neste projeto: avaliar o conjunto disponível e usar todos os recursos pertinentes, sem depender de nova lembrança do usuário. Consulte `docs/RECURSOS.md` e o manifesto; use o catálogo de skills/conectores da sessão para capacidades adicionais. Não limitar a execução ao editor e ao terminal por hábito.
 

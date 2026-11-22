@@ -1,0 +1,11 @@
+name: sitelead-scraper
+services:
+  scraper:
+    image: gosom/google-maps-scraper@sha256:6af44cb9f3393f4791ac5d0d3e2d60d71f785e2dcf9558697c87ff5cc1615c7f
+    ports:
+      - "127.0.0.1:3211:8080"
+    volumes:
+      - ./.runtime/maps-scraper:/gmapsdata
+    command: ["-web", "-addr", ":8080", "-data-folder", "/gmapsdata", "-c", "2", "-disable-page-reuse", "-browser-pool-size", "1"]
+    shm_size: "1gb"
+    restart: unless-stopped

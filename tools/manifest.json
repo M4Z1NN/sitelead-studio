@@ -40,5 +40,23 @@
     "url": "https://github.com/coollabsio/coolify.git",
     "commit": "37aaf6074c309492a42cf7e8ccba23fbc8cc3c58",
     "role": "Consulte tools/README.md"
+  },
+  {
+    "name": "google-maps-scraper",
+    "url": "https://github.com/gosom/google-maps-scraper.git",
+    "commit": "146aefe83844960bb534f335261a4435783a58cc",
+    "role": "Fonte de prospecção local do Sitelead; REST standalone"
+  },
+  {
+    "name": "graphify",
+    "url": "https://github.com/Graphify-Labs/graphify.git",
+    "commit": "340268a70a83588d6b3c6de1fffb05326350ef1d",
+    "role": "Análise estática e grafo local de dependências do projeto"
+  },
+  {
+    "name": "vercel-ui",
+    "url": "https://github.com/vercel-labs/ui.git",
+    "commit": "b4dbe88209ecf4dc555225f630268095f510ad49",
+    "role": "UI SDK, comportamentos acessíveis para a interface React do desktop"
   }
 ]

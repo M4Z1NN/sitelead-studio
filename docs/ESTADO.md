@@ -1,7 +1,7 @@
 # Estado compartilhado do projeto
 
 ## Produtos
-- Sitelead desktop: existe em app; pesquisa Google e integrações externas ainda têm validações pendentes. Prévia local pode exportar PDF; o modelo comercial completo e padronizado ainda será implementado.
+- Sitelead desktop: existe em app; prospecção agora usa Google Maps Scraper local (T015); integrações restantes ainda têm validações pendentes. Prévia local pode exportar PDF; o modelo comercial completo e padronizado ainda será implementado.
 - SaaS de gestão: primeiro backend local em saas, com empresa, login/logout, vínculos, cadastros mínimos e agenda individual por API. Sem interface web, banco de produção ou integrações externas. Escopo em SAAS_PRODUCT_SPEC.md e IMPLEMENTATION_ROADMAP.md.
 - Fluxograma e mapa funcional separados em `docs/FLUXOGRAMA-SAAS.md`: visão proposta de módulos e jornadas, pendente de revisão dos sócios; não representa funcionalidades implementadas.
 - Verificação dessa documentação: `npm run check` passou em 11/11/2026 (tipos, quatro testes locais, build e sintaxe da apresentação). Os diagramas não foram renderizados visualmente nem houve testes de um SaaS funcional.
@@ -37,3 +37,24 @@ Quatro skills de apoio incorporadas em .agents/skills para compartilhamento por 
 
 
 Skills revisadas: entradas de descoberta em .claude/skills apontam para .agents/skills; React limitado à stack presente, PostgreSQL restrito ao SaaS quando adotado, testes orientados ao Playwright/TypeScript/Electron existente. Regras de interface locais com commit/hash registrados. Validação estrutural das oito entradas, links canônicos, hash e npm run check aprovados. Descoberta em sessão real do Claude ainda não foi testada.
+
+## T015 — Fonte de prospecção substituída (13/11/2026)
+Busca e campanhas usam Google Maps Scraper standalone nativo no Windows, sem chave ou
+chamadas Places. Dados cadastrados persistem localmente; referências antigas
+e credenciais preservadas. Serviço em 127.0.0.1:3211, iniciado e validado.
+Coleta real pequena: Campinas/Cambuí, barbearia; 20 empresas examinadas,
+2 sem website informado. Não comprova cobertura, qualidade comercial ou
+inexistência de site. Dados reais ficaram apenas em .runtime, fora do Git.
+
+Imagem v1.18.2 fixada por digest. Reutilização de página desativada e pool de
+browser 1 após travamento observado no encerramento de contexto Playwright;
+segunda coleta concluiu com Status ok. Execução futura pode sofrer bloqueios.
+Check local: tipos, 7 testes desktop/integração, build, 11 cenários SaaS e
+sintaxe da apresentação aprovados. Quatro testes Electron com respostas
+simuladas e perfil temporário aprovados; tela de busca inspecionada por captura.
+Oito checkouts externos verificados. Operação em MAPS-SCRAPER.md.
+
+T015 publicada para revisão no PR em rascunho #4:
+https://github.com/M4Z1NN/sitelead-studio/pull/4
+Base docs/T014-uso-dos-recursos preserva dependências anteriores; sem merge
+automático. Verificações locais aprovadas; CI remoto ainda não confirmado.
