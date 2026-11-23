@@ -1,9 +1,10 @@
-# Sitelead + SaaS multissegmento
+# Sitelead e Stylo Hub
 
-Projeto compartilhado entre os sócios, com uso de Codex e Claude Code. **Studio OS** é o nome provisório do SaaS.
+Projeto compartilhado entre os sócios, com uso de Codex e Claude Code. **Stylo Hub** é a plataforma e **Stylo Control** é o SaaS de gestão.
 
 - **Sitelead (`app/`)**: aplicativo desktop existente para prospecção, CRM e prévias. A nova direção é gerar propostas PDF padronizadas com a marca do cliente.
-- **Studio OS (`saas/`)**: produto vendido aos estabelecimentos prospectados com o Sitelead. Interface web local com empresas, catálogos, agenda e caixa. [Execução local e limites](saas/README.md) · [Inventário e paridade](docs/FEATURE_PARITY.md).
+- **Stylo Control (`saas/`)**: produto vendido aos estabelecimentos prospectados com o Sitelead. Interface web local com empresas, catálogos, agenda e caixa. [Execução local e limites](saas/README.md) · [Inventário e paridade](docs/FEATURE_PARITY.md).
+- **Site Stylo Hub**: página comercial local em http://127.0.0.1:3210/stylo após `npm.cmd run saas:start`.
 - **Apresentação (`docs/projeto-web/index.html`)**: visão do negócio com mapas mentais. `docs/Apresentacao-Socios.html` é a cópia portátil.
 
 ## Começar em outro computador

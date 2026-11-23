@@ -1,6 +1,7 @@
 # Estado compartilhado do projeto
 
 ## Produtos
+- Stylo Hub: página comercial local em `/stylo`, com identidade em grafite azulado, branco e roxo e apresentação das assinaturas Control Plus e Control Pro.
 - Sitelead desktop: existe em app; prospecção agora usa Google Maps Scraper local (T015); integrações restantes ainda têm validações pendentes. Prévia local pode exportar PDF; o modelo comercial completo e padronizado ainda será implementado.
 - SaaS de gestão: interface web e API locais em saas, com empresa, login/logout, cadastros básicos, agenda individual e caixa. Produção e integrações externas seguem pendentes. Estado por módulo em [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 - Fluxograma e mapa funcional separados em `docs/FLUXOGRAMA-SAAS.md`: visão proposta de módulos e jornadas, pendente de revisão dos sócios; não representa funcionalidades implementadas.

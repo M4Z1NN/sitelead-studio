@@ -1,7 +1,8 @@
-# Studio OS — execução local
+# Stylo Control — execução local
 
 Node 26.13 serve a interface web e a API local de empresa, conta, catálogos,
 agenda individual e caixa. Para abrir a interface, use http://127.0.0.1:3210/.
+O site comercial Stylo Hub está em http://127.0.0.1:3210/stylo.
 Sitelead desktop permanece em app, com dados/credenciais separados.
 
 Da raiz em PowerShell:

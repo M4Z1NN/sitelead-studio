@@ -430,37 +430,38 @@ function dashboardView(section, { appointments, customers, services, professiona
   const open = row => row.status === 'confirmed' && row.completed_at == null;
   const upcoming = appointments.filter(row => open(row) && row.start_at >= now);
   const amount = cents => money.format(cents / 100);
-  const metrics = [
-    ['Agendamentos do mês', monthAppointments.length],
-    ['Agendamentos de hoje', dayAppointments.length],
-    ['Receita prevista para hoje', amount(dayAppointments.filter(open).reduce((sum, row) => sum + row.price_cents, 0))],
-    ['Reservas futuras', upcoming.length],
-  ];
+  const bookings = ['Agendamentos do mês', monthAppointments.length, `${dayAppointments.length} hoje`];
+  const forecast = ['Receita prevista para hoje', amount(dayAppointments.filter(open).reduce((sum, row) => sum + row.price_cents, 0)), 'Atendimentos em aberto'];
+  const future = ['Reservas futuras', upcoming.length, 'Horários confirmados'];
+  let metrics = [bookings, forecast, future];
   if (cash) {
     const revenue = cash.filter(row => row.direction === 'income');
     const sum = rows => rows.reduce((total, row) => total + row.amount_cents, 0);
     const monthly = revenue.filter(row => date.format(row.posted_at).startsWith(currentMonth));
     const prior = revenue.filter(row => date.format(row.posted_at).startsWith(previousMonth));
     const expenses = cash.filter(row => row.direction === 'expense' && date.format(row.posted_at).startsWith(currentMonth));
-    metrics.push(['Receita registrada hoje', amount(sum(revenue.filter(row => date.format(row.posted_at) === currentDay)))],
-      ['Faturamento do mês', amount(sum(monthly))], ['Resultado do caixa no mês', amount(sum(monthly) - sum(expenses))]);
-    metrics.push(['Faturamento do mês anterior', amount(sum(prior))]);
+    metrics = [bookings, ['Faturamento do mês', amount(sum(monthly)), `Mês anterior: ${amount(sum(prior))}`],
+      ['Receita registrada hoje', amount(sum(revenue.filter(row => date.format(row.posted_at) === currentDay))), 'Receitas do caixa'],
+      forecast, future, ['Resultado do caixa no mês', amount(sum(monthly) - sum(expenses)), 'Receitas menos despesas']];
   }
-  const cards = node('div', undefined, { class: 'metrics' });
-  for (const [label, total] of metrics) {
+  section.append(node('p', 'Acompanhe os atendimentos e os resultados da sua empresa.', { class: 'dashboard-intro' }));
+  const cards = node('div', undefined, { class: 'metrics dashboard-metrics' });
+  for (const [label, total, note] of metrics) {
     const metric = node('p', label);
-    metric.append(node('strong', total));
+    metric.append(node('strong', total), node('small', note));
     cards.append(metric);
   }
   section.append(cards);
-  const next = panel('Próximos atendimentos', section);
+  const bottom = node('div', undefined, { class: 'dashboard-detail' });
+  section.append(bottom);
+  const next = panel('Próximos atendimentos', bottom);
   const lookup = rows => new Map(rows.map(row => [row.id, row.name]));
   const customerNames = lookup(customers), serviceNames = lookup(services), professionalNames = lookup(professionals);
   table(next, ['Data e hora', 'Cliente', 'Serviço', 'Profissional'], upcoming.slice(0, 8).map(row => [
     time.format(row.start_at), customerNames.get(row.customer_id), serviceNames.get(row.service_id), professionalNames.get(row.professional_id),
   ]));
   const pending = appointments.filter(row => open(row) && row.end_at <= now).length;
-  const alerts = panel('Alertas operacionais', section);
+  const alerts = panel('Alertas operacionais', bottom);
   alerts.append(node('p', pending ? `${pending} atendimento(s) com horário encerrado aguardando conclusão ou cancelamento.`
     : 'Nenhum atendimento pendente de encerramento.'));
 }
@@ -572,14 +573,16 @@ function supportView(section, tickets) {
 async function render() {
   const current = ++revision;
   const selected = page;
+  get('workspace-location').textContent = pages[selected];
   view.replaceChildren(node('p', 'Carregando…'));
   view.setAttribute('aria-busy', 'true');
-  for (const button of get('navigation').children) {
+  for (const button of get('navigation').querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.page === selected));
     button.hidden = button.dataset.page !== 'support' && (organization.role === 'finance' ? button.dataset.page !== 'cash'
       : organization.role === 'professional' || (button.dataset.page === 'cash' && !canManageCash())
         || (button.dataset.page === 'audit' && organization.role !== 'owner'));
   }
+  for (const group of get('navigation').children) group.hidden = !group.querySelector('button:not([hidden])');
   try {
     const collections = selected === 'dashboard' || selected === 'appointments'
       ? ['appointments', 'customers', 'services', 'professionals']
@@ -590,6 +593,7 @@ async function render() {
     if (current !== revision) return;
     view.replaceChildren();
     const section = panel(pages[selected], view, 'h1');
+    section.classList.toggle('dashboard', selected === 'dashboard');
     if (selected === 'dashboard') dashboardView(section, data);
     else if (selected === 'appointments') agenda(section, data.appointments, data.customers, data.services, data.professionals);
     else if (selected === 'cash') cashView(section, data.cash);
@@ -609,10 +613,18 @@ async function render() {
 }
 
 const organizations = get('organization');
-for (const [key, label] of Object.entries(pages)) {
-  const button = node('button', label, { 'data-page': key, 'aria-pressed': 'false' });
-  button.addEventListener('click', () => openPage(key));
-  get('navigation').append(button);
+for (const [heading, keys] of [
+  ['Operação', ['dashboard', 'appointments', 'customers', 'professionals', 'services', 'units']],
+  ['Negócio', ['cash', 'audit']], ['Conta', ['onboarding', 'support']],
+]) {
+  const group = node('div', undefined, { class: 'nav-group', role: 'group', 'aria-label': heading });
+  group.append(node('p', heading, { class: 'nav-heading', 'aria-hidden': 'true' }));
+  for (const key of keys) {
+    const button = node('button', pages[key], { 'data-page': key, 'aria-pressed': 'false' });
+    button.addEventListener('click', () => openPage(key));
+    group.append(button);
+  }
+  get('navigation').append(group);
 }
 
 async function login(credentials) {

@@ -3,41 +3,54 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Studio OS</title>
+  <title>Stylo Control</title>
   <link rel="stylesheet" href="/sitelead.css">
   <script src="/sitelead.js" type="module"></script>
 </head>
 <body>
   <a class="skip" href="#principal">Pular para o conteúdo</a>
-  <header><a class="brand" href="/">Studio <span>OS</span></a></header>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="/"><i aria-hidden="true"></i>Stylo <span>Control</span></a>
+      <a class="hub-link" href="/stylo">Stylo Hub</a>
+    </div>
+  </header>
   <main id="principal" tabindex="-1">
     <p id="feedback" role="status"></p>
-    <section id="access" class="panel access">
-      <h1>Entre na sua empresa</h1>
-      <form id="login">
-        <label>E-mail<input type="email" name="email" autocomplete="username" required></label>
-        <label>Senha<input type="password" name="password" autocomplete="current-password" required></label>
-        <button>Entrar</button>
-      </form>
-      <details>
-        <summary>Criar empresa</summary>
-        <form id="register">
-          <label>Empresa<input name="organizationName" required maxlength="180" autocomplete="organization"></label>
-          <label>Segmento<select name="segment" required></select></label>
+    <section id="access" class="access" aria-labelledby="access-title">
+      <div class="access-photo">
+        <img src="/stylo-hero.jpg" width="1200" height="800" alt="">
+      </div>
+      <div class="access-form">
+        <h1 id="access-title">Entre na sua empresa</h1>
+        <p class="access-description">Acesse sua agenda, seus clientes e seu caixa.</p>
+        <form id="login">
           <label>E-mail<input type="email" name="email" autocomplete="username" required></label>
-          <label>Senha (mínimo 12 caracteres)<input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
-          <button>Criar empresa</button>
+          <label>Senha<input type="password" name="password" autocomplete="current-password" required></label>
+          <button>Entrar</button>
         </form>
-      </details>
+        <details>
+          <summary>Criar empresa</summary>
+          <form id="register">
+            <label>Empresa<input name="organizationName" required maxlength="180" autocomplete="organization"></label>
+            <label>Segmento<select name="segment" required></select></label>
+            <label>E-mail<input type="email" name="email" autocomplete="username" required></label>
+            <label>Senha (mínimo 12 caracteres)<input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+            <button>Criar empresa</button>
+          </form>
+        </details>
+      </div>
     </section>
     <section id="workspace" hidden>
       <aside class="workspace-nav">
+        <a class="brand workspace-brand" href="/"><i aria-hidden="true"></i>Stylo <span>Control</span></a>
         <nav id="navigation" aria-label="Gestão da empresa"></nav>
+        <button id="logout" class="secondary">Sair da conta</button>
       </aside>
       <div class="workspace-content">
         <div class="toolbar workspace-toolbar">
           <label>Empresa<select id="organization"></select></label>
-          <button id="logout" class="secondary">Sair</button>
+          <span id="workspace-location" class="workspace-location"></span>
         </div>
         <section id="view" aria-busy="false"></section>
       </div>

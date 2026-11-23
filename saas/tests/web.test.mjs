@@ -101,7 +101,13 @@ test('interface web cria cadastros, reserva, mostra conflito e cancela', async (
     await page.getByRole('button', { name: 'Auditoria', exact: true }).click();
     await page.getByLabel('Buscar ação ou registro').fill('Chamado encerrado');
     await page.getByRole('cell', { name: 'Chamado encerrado', exact: true }).waitFor();
-    await page.getByRole('button', { name: 'Sair', exact: true }).click();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.getByRole('button', { name: 'Visão geral', exact: true }).click();
+    await page.getByRole('heading', { name: 'Próximos atendimentos' }).waitFor();
+    assert.equal(await page.locator('.dashboard-metrics').evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length), 3);
+    assert.equal(await page.locator('.dashboard-metrics strong').count(), 6);
+    await page.screenshot({ path: '.runtime/saas/stylo-dashboard.png', fullPage: true });
+    await page.getByRole('button', { name: 'Sair da conta', exact: true }).click();
     await page.getByRole('heading', { name: 'Entre na sua empresa' }).waitFor();
   } finally {
     await browser?.close();

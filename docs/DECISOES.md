@@ -20,10 +20,13 @@ Sitelead permanece em app; API operacional local em saas, Node 26 e SQLite próp
 ## D006 — Aproveitar recursos em toda solicitação (orientação do usuário)
 Em 12/11/2026 o usuário determinou usar os recursos disponíveis sem depender de lembretes em cada mensagem. AGENTS e REGRAS-COMUNS exigem avaliar o conjunto e aplicar todos os recursos pertinentes; docs/RECURSOS.md registra aplicações, evidências e impedimentos. A regra é compartilhada por Codex e Claude neste repositório. Não autoriza ações externas sem relação com o pedido, custos automáticos, mudança global de permissões/autenticação ou alegações de execução sem evidência. Mensagens simples recebem avaliação proporcional. T014 aplica Spec Kit por consulta/adaptação dos templates e verifica os sete checkouts, sem presumir que isso executou agentes/modelos ou serviços.
 
+## Identidade comercial (aceita)
+
+Stylo Hub é o nome da plataforma. Stylo Control é o SaaS de gestão, com as assinaturas Control Plus e Control Pro. A identidade visual usa grafite azulado, branco e roxo.
+
 ## Em aberto
-- Nome comercial definitivo do SaaS.
 - Segmento e região do piloto.
-- Preços, planos, limites e investimento.
+- Preços, diferenciação entre as assinaturas, limites e investimento.
 - Responsáveis por produto, vendas, implantação e suporte.
 - Provedor de pagamentos, comunicação e hospedagem de produção.
 - Login GitHub do sócio (convite por último, conforme pedido).

@@ -7,6 +7,9 @@ import { Core, ApiError, requireThat, segments } from './core.mjs';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
+  ['/stylo', ['stylo.html', 'text/html']],
+  ['/stylo.css', ['stylo.css', 'text/css']],
+  ['/stylo-hero.jpg', ['stylo-hero.jpg', 'image/jpeg']],
   ['/sitelead.js', ['sitelead.js', 'text/javascript']],
   ['/sitelead.css', ['sitelead.css', 'text/css']],
 ]);
@@ -45,7 +48,7 @@ export function createSaasServer({ file = ':memory:', rateLimit = 300, authLimit
         const [file, type] = assets.get(path);
         const content = readFileSync(new URL(`../web/${file}`, import.meta.url));
         res.writeHead(200, {
-          'Content-Type': `${type}; charset=utf-8`,
+          'Content-Type': type.startsWith('text/') ? `${type}; charset=utf-8` : type,
           'X-Content-Type-Options': 'nosniff',
           'Cache-Control': 'no-store',
           'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
