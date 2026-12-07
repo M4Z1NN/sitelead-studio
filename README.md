@@ -35,6 +35,7 @@ Uma tarefa por branch, um responsável por tarefa, revisão pelo outro sócio e 
 | --- | --- |
 | [Estado atual](docs/ESTADO.md) | O que existe e o que falta |
 | [Plano do produto](docs/PROJETO-SAAS.md) | Objetivo, módulos e entrega |
+| [Checklist para iniciar o negócio](docs/Checklist-Inicio-Negocio.html) | Etapas, prioridades e critérios de prontidão |
 | [Produto existente](PRODUCT.md) | Implementação e limites do Sitelead |
 | [Decisões](docs/DECISOES.md) | Decisões aceitas e assuntos em aberto |
 | [Ferramentas](tools/README.md) | Fontes externas e reprodução por commit |
