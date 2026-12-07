@@ -27,14 +27,14 @@ test('interface web cria cadastros, reserva, mostra conflito e cancela', async (
     await page.getByRole('button', { name: 'Novo cliente', exact: true }).click();
     await page.getByLabel('Nome', { exact: true }).fill('Cliente fictício');
     await page.getByRole('button', { name: 'Salvar' }).click();
-    await page.getByRole('cell', { name: 'Cliente fictício' }).waitFor();
+    await page.getByRole('cell', { name: 'Cliente fictício', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Serviços', exact: true }).click();
     await page.getByRole('button', { name: 'Novo serviço', exact: true }).click();
     await page.getByLabel('Nome', { exact: true }).fill('Corte de teste');
     await page.getByLabel('Duração (min)').fill('30');
     await page.getByLabel('Preço (centavos)').fill('7500');
     await page.getByRole('button', { name: 'Salvar' }).click();
-    await page.getByRole('cell', { name: 'Corte de teste' }).waitFor();
+    await page.getByRole('cell', { name: 'Corte de teste', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Equipe', exact: true }).click();
     await page.getByRole('button', { name: 'Novo profissional', exact: true }).click();
     await page.getByLabel('Nome', { exact: true }).fill('Profissional fictício');
@@ -43,7 +43,7 @@ test('interface web cria cadastros, reserva, mostra conflito e cancela', async (
       await page.getByRole('checkbox', { name: day, exact: true }).check();
     }
     await page.getByRole('button', { name: 'Salvar' }).click();
-    await page.getByRole('cell', { name: 'Profissional fictício' }).waitFor();
+    await page.getByRole('cell', { name: 'Profissional fictício', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Agenda', exact: true }).click();
     const future = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
     const reserve = async () => {
