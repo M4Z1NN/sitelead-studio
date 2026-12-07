@@ -116,3 +116,20 @@ Uma busca real pelo adaptador do aplicativo examinou 20 estabelecimentos em
 Campinas, 2 sem site informado. Depois do teste, o serviço do checkout foi
 restaurado. `npm.cmd --prefix app test` aprovou 7 testes e
 `npm.cmd run test:e2e` aprovou 4 cenários com scraper simulado.
+
+## Empacotamento Windows — 21/11/2026
+
+| Recurso | Uso concreto | Evidência / bloqueio |
+| --- | --- | --- |
+| Node/npm portáteis | Rodar checks e empacotamento sem alterar configuração global | Node v26.13.0 e npm 11.20.0 em `.runtime/node-v26.13.0-win-x64` |
+| Git worktree | Isolar dependências/build enquanto o app do checkout principal estava aberto | `../sitelead-studio-package-430ae69`, HEAD `430ae692ebd28c61639b44e0e2706df1960c9b5a` |
+| Lockfile do app | Instalar dependências reproduzíveis no worktree | `npm ci --prefix app` concluído |
+| Checks do produto | Typecheck, testes, build e fluxos Electron com perfil temporário | `npm run check` passou (7 desktop, 11 SaaS); `npm run test:e2e` passou (4) |
+| electron-builder | Gerar NSIS x64 local, sem assinatura/publicação | `npm --prefix app run package` gerou `SiteProspect AI Setup 0.1.0.exe`; SHA-256 `3CBD6D3EF86DB68C961117233A26B8431639A0A510358F2FE771ED25E8BD39F8` |
+| Checkout principal | Receber apenas o instalador gerado | `app/release/SiteProspect AI Setup 0.1.0.exe`, 131651667 bytes; hash conferido após cópia |
+| Sitelead em execução | Preservar processo/perfil real do usuário | `npm ci` no checkout principal bloqueado por EPERM na DLL Electron em uso; 11373 arquivos ausentes foram copiados aditivamente do worktree sem sobrescrever os 6533 existentes. `npm ls --prefix app --depth=0` confirmou dependências; SHA-256 da DLL bloqueada permaneceu igual |
+
+Limites: instalador não instalado, aberto ou publicado; assinatura não configurada.
+`npm ci` no worktree reportou 8 vulnerabilidades e scripts de instalação
+bloqueados pela política existente. Nenhuma correção, alteração de lockfile,
+credencial ou dado local foi feita.

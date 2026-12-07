@@ -254,3 +254,56 @@ usando a porta 3211 somente em loopback.
 Na transição, foi executado `docker compose -f docker-compose.scraper.yml stop scraper`.
 O histórico do contêiner ficou em `.runtime/maps-scraper`. O serviço nativo usa
 `.runtime/maps-scraper-windows` e o Sitelead continua usando seu banco de CRM local.
+
+## Instalador Windows da T015 — 21/11/2026
+
+Checkout sincronizado com `origin/feat/T015-maps-scraper` no commit
+`430ae692ebd28c61639b44e0e2706df1960c9b5a`. O Node v26.13.0 portátil e o npm
+11.20.0 foram executados por caminho explícito em `.runtime/node-v26.13.0-win-x64`.
+O Sitelead do checkout principal estava aberto usando `%APPDATA%/siteprospect-ai`;
+por isso `npm ci --prefix app` falhou ao remover a DLL de Electron em uso (EPERM).
+Para preservar a janela, a instalação e os checks foram feitos no worktree
+isolado `../sitelead-studio-package-430ae69`, no mesmo commit, com o lockfile.
+
+Comandos executados no worktree, a partir do PowerShell, usando o runtime portátil
+do checkout principal (`../sitelead-studio/.runtime/node-v26.13.0-win-x64`):
+
+```powershell
+$portableDir = '..\sitelead-studio\.runtime\node-v26.13.0-win-x64'
+$node = Join-Path $portableDir 'node.exe'
+$npmCli = Join-Path $portableDir 'node_modules\npm\bin\npm-cli.js'
+& $node $npmCli ci --prefix app
+& $node $npmCli run check
+$env:PATH = "$portableDir;$env:PATH"
+& $node $npmCli run test:e2e
+& $node $npmCli --prefix app run package
+```
+
+`npm ci` concluiu no worktree; reportou 8 vulnerabilidades (7 moderadas, 1 alta)
+e scripts de instalação bloqueados pela política existente; nenhuma correção ou
+aprovação foi feita. `npm run check` passou: typecheck, 7 testes desktop, build,
+11 testes SaaS e sintaxe da apresentação. `npm run test:e2e` passou com 4 testes
+Electron, dados temporários e integrações simuladas. O empacotamento gerou NSIS
+x64; o builder usou ícone padrão e não assinou o executável.
+
+No checkout principal, a tentativa inicial de `run check` falhou no typecheck
+com TS2307 para `@ui-sdk/react/dialog` e `@ui-sdk/react/combobox`. A instalação
+seguinte falhou com EPERM na DLL em uso; os checks aprovados foram repetidos
+somente após a instalação limpa no worktree isolado.
+
+Instalador copiado para `app/release/SiteProspect AI Setup 0.1.0.exe`;
+SHA-256 `3CBD6D3EF86DB68C961117233A26B8431639A0A510358F2FE771ED25E8BD39F8`
+(131651667 bytes), igual ao original do worktree. O instalador não foi publicado,
+instalado ou aberto. A tentativa interrompida de `npm ci` deixou incompletas as
+dependências ignoradas do checkout principal. Para preservá-las enquanto o app
+permanecia aberto, copiei somente os 11373 arquivos ausentes do `node_modules`
+limpo do worktree; 6533 caminhos existentes foram mantidos e nenhuma cópia
+falhou. A DLL bloqueada não foi substituída e seu SHA-256 coincide com o do
+worktree. `npm ls --prefix app --depth=0` confirmou as dependências diretas.
+Se for necessário reconstruir a instalação depois, feche o Sitelead e execute
+`run setup` com o Node/npm portáteis:
+
+```powershell
+$portableDir = '.runtime/node-v26.13.0-win-x64'
+& "$portableDir/node.exe" "$portableDir/node_modules/npm/bin/npm-cli.js" run setup
+```
