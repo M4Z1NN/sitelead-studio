@@ -25,6 +25,23 @@ function integer(value, field, min, max) {
   requireThat(Number.isSafeInteger(value) && value >= min && value <= max, `${field} inválido.`);
   return value;
 }
+function decimal(value, field, wholeDigits, fractionDigits) {
+  const normalized = typeof value === 'string' && value.trim().replace(',', '.');
+  const parts = typeof normalized === 'string' && /^(\d+)(?:\.(\d+))?$/.exec(normalized);
+  requireThat(parts && parts[1].length <= wholeDigits && (parts[2]?.length ?? 0) <= fractionDigits,
+    field + ' inválido. Use até ' + fractionDigits + ' casas decimais.');
+  const fraction = parts[2]?.replace(/0+$/, '');
+  return String(Number(parts[1])) + (fraction ? '.' + fraction : '');
+}
+function nfeKey(value) {
+  const key = text(value, 'Chave da NF-e', 44, 44).toUpperCase();
+  requireThat(/^\d{6}[A-Z0-9]{12}\d{2}55\d{22}$/.test(key), 'Informe uma chave de NF-e modelo 55 com 44 caracteres.');
+  const total = [...key.slice(0, -1)].reverse().reduce((sum, character, index) =>
+    sum + (character.charCodeAt(0) - 48) * (2 + index % 8), 0);
+  const remainder = total % 11;
+  requireThat(Number(key.at(-1)) === (remainder < 2 ? 0 : 11 - remainder), 'Dígito verificador da chave da NF-e inválido.');
+  return key;
+}
 function email(value) {
   const result = text(value, 'E-mail', 3, 254).toLowerCase();
   requireThat(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result), 'E-mail inválido.');
@@ -65,6 +82,7 @@ const permissions = {
   scheduling: ['owner', 'manager', 'receptionist'],
   audit: ['owner'],
   finance: ['owner', 'manager', 'finance'],
+  stock: ['owner', 'manager'],
   support: ['owner', 'manager', 'receptionist', 'professional', 'finance'],
 };
 export class Core {
@@ -137,28 +155,98 @@ export class Core {
     requireThat(['units', 'customers', 'services', 'professionals', 'appointments', 'audit_logs', 'cash_entries'].includes(collection), 'Coleção inválida.', 404);
     integer(offset, 'Deslocamento', 0, 10000000);
     if (collection === 'appointments') {
-      return this.db.prepare(`SELECT a.*, c.posted_at AS completed_at FROM appointments a LEFT JOIN cash_entries c
+      return this.db.prepare(`SELECT a.*, c.posted_at AS paid_at FROM appointments a LEFT JOIN cash_entries c
         ON c.organization_id=a.organization_id AND c.appointment_id=a.id
         WHERE a.organization_id=? ORDER BY a.start_at,a.id LIMIT 100 OFFSET ?`).all(context.organizationId, offset);
     }
-    const order = collection === 'audit_logs' ? 'created_at,id' : collection === 'cash_entries' ? 'posted_at DESC,id' : 'id';
+    if (collection === 'professionals') {
+      return this.db.prepare(`SELECT p.*, (SELECT json_group_array(ps.service_id) FROM professional_services ps
+        WHERE ps.organization_id=p.organization_id AND ps.professional_id=p.id AND ps.active=1) AS service_ids
+        FROM professionals p WHERE p.organization_id=? ORDER BY p.id LIMIT 100 OFFSET ?`).all(context.organizationId, offset);
+    }
+    const order = collection === 'audit_logs' ? 'created_at,id' : collection === 'cash_entries' ? 'posted_at DESC,id' : 'name,id';
     return this.db.prepare(`SELECT * FROM ${collection} WHERE organization_id=? ORDER BY ${order} LIMIT 100 OFFSET ?`).all(context.organizationId, offset);
   }
-  create(context, collection, input) {
-    this.permit(context, collection === 'customers' ? 'scheduling' : 'catalog');
-    const id = randomUUID(), org = context.organizationId;
+  stock(context, collection, offset) {
+    this.permit(context, 'stock');
+    integer(offset, 'Deslocamento', 0, 10000000);
+    const org = context.organizationId;
+    if (collection === 'stock') {
+      return this.db.prepare(`SELECT r.unit_id, i.code, min(i.name) AS name, i.measure,
+        CAST(sum(i.quantity_scaled) AS TEXT) AS quantity_scaled
+        FROM stock_receipt_items i JOIN stock_receipts r ON r.organization_id=i.organization_id AND r.id=i.receipt_id
+        WHERE i.organization_id=? GROUP BY r.unit_id,i.code,i.measure
+        ORDER BY name,i.code,i.measure,r.unit_id LIMIT 100 OFFSET ?`).all(org, offset);
+    }
+    const details = this.db.prepare(`SELECT code,name,measure,quantity_scaled,unit_cost FROM stock_receipt_items
+      WHERE organization_id=? AND receipt_id=? ORDER BY line`);
+    return this.db.prepare(`SELECT id,unit_id,supplier,nfe_key,received_at FROM stock_receipts
+      WHERE organization_id=? ORDER BY received_at DESC,id LIMIT 100 OFFSET ?`).all(org, offset)
+      .map(row => ({ ...row, items: details.all(org, row.id) }));
+  }
+  receiveStock(context, input) {
+    this.permit(context, 'stock');
+    const data = object(input, ['requestId', 'unitId', 'supplier', 'nfeKey', 'items']);
+    const id = text(data.requestId, 'Identificador da entrada', 36, 36);
+    requireThat(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id), 'Identificador da entrada inválido.');
+    const unitId = text(data.unitId, 'Unidade', 1, 80);
+    const supplier = text(data.supplier ?? '', 'Fornecedor', 0);
+    const key = data.nfeKey ? nfeKey(data.nfeKey) : null;
+    requireThat(Array.isArray(data.items) && data.items.length >= 1 && data.items.length <= 500,
+      'Informe de 1 a 500 itens.');
+    const items = data.items.map(raw => {
+      const item = object(raw, ['code', 'name', 'measure', 'quantity', 'unitCost']);
+      const quantity = decimal(item.quantity, 'Quantidade', 10, 4);
+      const [whole, fraction = ''] = quantity.split('.');
+      const scaled = Number(whole) * 10000 + Number(fraction.padEnd(4, '0'));
+      requireThat(scaled > 0, 'A quantidade deve ser maior que zero.');
+      return {
+        code: text(item.code, 'Código do produto', 1, 96).toUpperCase(),
+        name: text(item.name, 'Produto'),
+        measure: text(item.measure, 'Unidade de medida', 1, 12).toUpperCase(),
+        quantity: scaled,
+        cost: item.unitCost ? decimal(item.unitCost, 'Custo unitário', 12, 10) : null,
+      };
+    });
+    const org = context.organizationId;
+    const requestHash = createHash('sha256').update(JSON.stringify([unitId, supplier, key, items])).digest('hex');
     return transaction(this.db, () => {
+      this.must(context, 'units', unitId);
+      const previous = this.db.prepare('SELECT request_hash FROM stock_receipts WHERE organization_id=? AND id=?').get(org, id);
+      if (previous) {
+        requireThat(previous.request_hash === requestHash, 'Já existe uma entrada com esse identificador.', 409);
+        return { id };
+      }
+      if (key) requireThat(!this.db.prepare('SELECT 1 FROM stock_receipts WHERE organization_id=? AND nfe_key=?').get(org, key),
+        'Esta NF-e já foi registrada nesta empresa.', 409);
+      this.db.prepare('INSERT INTO stock_receipts VALUES(?,?,?,?,?,?,?,?)')
+        .run(org, id, unitId, supplier, key, Date.now(), context.userId, requestHash);
+      const insert = this.db.prepare('INSERT INTO stock_receipt_items VALUES(?,?,?,?,?,?,?,?)');
+      items.forEach((item, index) => insert.run(org, id, index, item.code, item.name, item.measure, item.quantity, item.cost));
+      this.audit(context, 'stock.received', id, { unitId, itemCount: items.length, source: key ? 'nfe' : 'manual' });
+      return { id };
+    });
+  }
+  create(context, collection, input, existingId) {
+    this.permit(context, collection === 'customers' ? 'scheduling' : 'catalog');
+    const id = existingId ?? randomUUID(), org = context.organizationId;
+    return transaction(this.db, () => {
+      const previous = existingId ? this.must(context, collection, id) : undefined;
       if (collection === 'units') {
         const data = object(input, ['name']);
-        this.db.prepare('INSERT INTO units VALUES(?,?,?)').run(org, id, text(data.name, 'Nome'));
+        this.db.prepare('INSERT INTO units VALUES(?,?,?) ON CONFLICT(organization_id,id) DO UPDATE SET name=excluded.name')
+          .run(org, id, text(data.name, 'Nome'));
       } else if (collection === 'customers') {
         const data = object(input, ['name', 'phone']);
         const phone = data.phone === undefined || data.phone === '' ? '' : text(data.phone, 'Telefone', 10, 16);
         requireThat(phone === '' || /^\+?[1-9]\d{9,14}$/.test(phone), 'Telefone inválido.');
-        this.db.prepare('INSERT INTO customers VALUES(?,?,?,?)').run(org, id, text(data.name, 'Nome'), phone);
+        this.db.prepare(`INSERT INTO customers VALUES(?,?,?,?) ON CONFLICT(organization_id,id)
+          DO UPDATE SET name=excluded.name,phone=excluded.phone`).run(org, id, text(data.name, 'Nome'), phone);
       } else if (collection === 'services') {
         const data = object(input, ['name', 'durationMinutes', 'preparationMinutes', 'cleanupMinutes', 'priceCents']);
-        this.db.prepare('INSERT INTO services VALUES(?,?,?,?,?,?,?)').run(org, id, text(data.name, 'Nome'),
+        this.db.prepare(`INSERT INTO services VALUES(?,?,?,?,?,?,?) ON CONFLICT(organization_id,id) DO UPDATE SET
+          name=excluded.name,duration_minutes=excluded.duration_minutes,preparation_minutes=excluded.preparation_minutes,
+          cleanup_minutes=excluded.cleanup_minutes,price_cents=excluded.price_cents`).run(org, id, text(data.name, 'Nome'),
           integer(data.durationMinutes, 'Duração', 5, 480), integer(data.preparationMinutes ?? 0, 'Preparação', 0, 120),
           integer(data.cleanupMinutes ?? 0, 'Limpeza', 0, 120), integer(data.priceCents, 'Preço em centavos', 0, 100000000));
       } else if (collection === 'professionals') {
@@ -167,10 +255,20 @@ export class Core {
         requireThat(Array.isArray(data.serviceIds) && data.serviceIds.length > 0 && data.serviceIds.length <= 100 && new Set(data.serviceIds).size === data.serviceIds.length, 'Serviços inválidos.');
         for (const serviceId of data.serviceIds) this.must(context, 'services', serviceId);
         const hours = validateHours(data.hours);
-        this.db.prepare('INSERT INTO professionals VALUES(?,?,?,?,?)').run(org, id, data.unitId, text(data.name, 'Nome'), JSON.stringify(hours));
-        for (const serviceId of data.serviceIds) this.db.prepare('INSERT INTO professional_services VALUES(?,?,?)').run(org, id, serviceId);
+        if (previous) {
+          const upcoming = this.db.prepare(`SELECT DISTINCT service_id FROM appointments WHERE organization_id=? AND professional_id=?
+            AND status='confirmed' AND completed_at IS NULL AND end_at>=?`).all(org, id, Date.now());
+          requireThat(!upcoming.length || (previous.unit_id === data.unitId && upcoming.every(row => data.serviceIds.includes(row.service_id))),
+            'Reagende ou cancele os atendimentos futuros antes de trocar a unidade ou remover os serviços vinculados.', 409);
+          this.db.prepare('UPDATE professional_services SET active=0 WHERE organization_id=? AND professional_id=?').run(org, id);
+        }
+        this.db.prepare(`INSERT INTO professionals VALUES(?,?,?,?,?) ON CONFLICT(organization_id,id) DO UPDATE SET
+          unit_id=excluded.unit_id,name=excluded.name,hours=excluded.hours`).run(org, id, data.unitId, text(data.name, 'Nome'), JSON.stringify(hours));
+        const enable = this.db.prepare(`INSERT INTO professional_services(organization_id,professional_id,service_id) VALUES(?,?,?)
+          ON CONFLICT(organization_id,professional_id,service_id) DO UPDATE SET active=1`);
+        for (const serviceId of data.serviceIds) enable.run(org, id, serviceId);
       } else { throw new ApiError(404, 'Coleção inválida.'); }
-      this.audit(context, `${collection}.created`, id);
+      this.audit(context, collection + (previous ? '.updated' : '.created'), id);
       return this.must(context, collection, id);
     });
   }
@@ -189,7 +287,7 @@ export class Core {
       this.must(context, 'units', unitId); this.must(context, 'customers', customerId);
       const professional = this.must(context, 'professionals', professionalId), service = this.must(context, 'services', serviceId);
       requireThat(professional.unit_id === unitId, 'Profissional não atua nesta unidade.');
-      requireThat(this.db.prepare('SELECT 1 FROM professional_services WHERE organization_id=? AND professional_id=? AND service_id=?').get(context.organizationId, professionalId, serviceId), 'Profissional não habilitado para o serviço.');
+      requireThat(this.db.prepare('SELECT 1 FROM professional_services WHERE organization_id=? AND professional_id=? AND service_id=? AND active=1').get(context.organizationId, professionalId, serviceId), 'Profissional não habilitado para o serviço.');
       const start = timestamp(data.startAt);
       requireThat(start > Date.now() && start < Date.now() + 366 * 86400000, 'Agende no futuro, em até 366 dias.');
       const end = start + service.duration_minutes * 60000;
@@ -223,9 +321,9 @@ export class Core {
     });
   }
   requireOpen(context, appointmentId) {
-    const entry = this.db.prepare('SELECT 1 FROM cash_entries WHERE organization_id=? AND appointment_id=?')
+    const entry = this.db.prepare('SELECT completed_at FROM appointments WHERE organization_id=? AND id=?')
       .get(context.organizationId, appointmentId);
-    requireThat(!entry, 'Atendimento já concluído.', 409);
+    requireThat(entry?.completed_at == null, 'Atendimento já concluído.', 409);
   }
   support(context, method, id, operation, input, offset = 0) {
     this.permit(context, 'support');
@@ -277,12 +375,74 @@ export class Core {
     const amount = integer(data.amountCents, 'Valor em centavos', 1, 100000000);
     return transaction(this.db, () => this.insertCash(context, description, data.direction, amount, null));
   }
-  insertCash(context, description, direction, amount, appointmentId) {
-    const id = randomUUID();
-    this.db.prepare('INSERT INTO cash_entries VALUES(?,?,?,?,?,?,?)')
+  insertCash(context, description, direction, amount, appointmentId, id = randomUUID()) {
+    this.db.prepare('INSERT INTO cash_entries(organization_id,id,appointment_id,description,direction,amount_cents,posted_at) VALUES(?,?,?,?,?,?,?)')
       .run(context.organizationId, id, appointmentId, description, direction, amount, Date.now());
     this.audit(context, 'cash.posted', id, { appointmentId });
     return this.must(context, 'cash_entries', id);
+  }
+  appointmentPayments(context, offset) {
+    this.permit(context, 'finance');
+    integer(offset, 'Deslocamento', 0, 10000000);
+    return this.db.prepare(`SELECT a.id,a.start_at,a.price_cents,a.status,a.completed_at,
+      c.name AS customer, s.name AS service, p.name AS professional, e.posted_at AS paid_at
+      FROM appointments a JOIN customers c ON c.organization_id=a.organization_id AND c.id=a.customer_id
+      JOIN services s ON s.organization_id=a.organization_id AND s.id=a.service_id
+      JOIN professionals p ON p.organization_id=a.organization_id AND p.id=a.professional_id
+      LEFT JOIN cash_entries e ON e.organization_id=a.organization_id AND e.appointment_id=a.id
+      WHERE a.organization_id=? AND (a.status='confirmed' OR e.id IS NOT NULL)
+      ORDER BY a.start_at DESC,a.id LIMIT 100 OFFSET ?`).all(context.organizationId, offset);
+  }
+  appointmentReceipt(context, row) {
+    return this.db.prepare('SELECT * FROM cash_entries WHERE organization_id=? AND appointment_id=?')
+      .get(context.organizationId, row.id);
+  }
+  payAppointment(context, id, input) {
+    this.permit(context, 'finance');
+    object(input, []);
+    return transaction(this.db, () => {
+      const row = this.must(context, 'appointments', id);
+      const previous = this.appointmentReceipt(context, row);
+      if (previous) return previous;
+      requireThat(row.status === 'confirmed', 'O agendamento foi cancelado.', 409);
+      const service = this.must(context, 'services', row.service_id);
+      const entry = this.insertCash(context, service.name, 'income', row.price_cents, row.id);
+      this.audit(context, 'appointment.paid', row.id, { cashEntryId: entry.id });
+      return entry;
+    });
+  }
+  teamPayments(context, offset) {
+    this.permit(context, 'catalog');
+    integer(offset, 'Deslocamento', 0, 10000000);
+    return this.db.prepare(`SELECT c.id,c.description,c.amount_cents,c.posted_at,p.name AS professional
+      FROM team_payments t JOIN cash_entries c ON c.organization_id=t.organization_id AND c.id=t.id
+      JOIN professionals p ON p.organization_id=t.organization_id AND p.id=t.professional_id
+      WHERE t.organization_id=? ORDER BY c.posted_at DESC,c.id LIMIT 100 OFFSET ?`).all(context.organizationId, offset);
+  }
+  payProfessional(context, input) {
+    this.permit(context, 'catalog');
+    const data = object(input, ['requestId', 'professionalId', 'description', 'amountCents']);
+    const id = text(data.requestId, 'Identificador do pagamento', 36, 36);
+    requireThat(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id), 'Identificador do pagamento inválido.');
+    const description = text(data.description, 'Descrição');
+    const amount = integer(data.amountCents, 'Valor em centavos', 1, 100000000);
+    return transaction(this.db, () => {
+      const professional = this.must(context, 'professionals', data.professionalId);
+      const org = context.organizationId;
+      const previous = this.db.prepare('SELECT professional_id FROM team_payments WHERE organization_id=? AND id=?').get(org, id);
+      if (previous) {
+        const entry = this.must(context, 'cash_entries', id);
+        requireThat(previous.professional_id === professional.id && entry.description === description && entry.amount_cents === amount,
+          'Já existe um pagamento com esse identificador.', 409);
+        return entry;
+      }
+      requireThat(!this.db.prepare('SELECT 1 FROM cash_entries WHERE organization_id=? AND id=?').get(org, id),
+        'Já existe um lançamento com esse identificador.', 409);
+      const entry = this.insertCash(context, description, 'expense', amount, null, id);
+      this.db.prepare('INSERT INTO team_payments VALUES(?,?,?)').run(org, id, professional.id);
+      this.audit(context, 'team.paid', id, { professionalId: professional.id });
+      return entry;
+    });
   }
   complete(context, id, input) {
     this.permit(context, 'finance');
@@ -294,8 +454,9 @@ export class Core {
       requireThat(row.version === data.version && row.status === 'confirmed', 'Agendamento alterado ou cancelado; atualize a agenda.', 409);
       requireThat(row.end_at <= Date.now(), 'Aguarde o fim do horário agendado para concluir.', 409);
       const service = this.must(context, 'services', row.service_id);
-      const entry = this.insertCash(context, service.name, 'income', row.price_cents, id);
-      this.db.prepare('UPDATE appointments SET version=version+1 WHERE organization_id=? AND id=?').run(context.organizationId, id);
+      const entry = this.appointmentReceipt(context, row) ?? this.insertCash(context, service.name, 'income', row.price_cents, id);
+      this.db.prepare('UPDATE appointments SET completed_at=?,version=version+1 WHERE organization_id=? AND id=?')
+        .run(Date.now(), context.organizationId, id);
       this.audit(context, 'appointment.completed', id, { cashEntryId: entry.id });
       return entry;
     });

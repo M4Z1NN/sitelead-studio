@@ -8,7 +8,7 @@ export function openDatabase(file) {
   const db = new DatabaseSync(file);
   db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;');
   const version = db.prepare('PRAGMA user_version').get().user_version;
-  if (version > 3) { db.close(); throw new Error('Versão de banco não suportada.'); }
+  if (version > 6) { db.close(); throw new Error('Versão de banco não suportada.'); }
   if (version === 0) {
     db.exec(`BEGIN IMMEDIATE;
       CREATE TABLE users (
@@ -133,6 +133,44 @@ export function openDatabase(file) {
       FOREIGN KEY(organization_id,ticket_id) REFERENCES support_tickets(organization_id,id)
     ) STRICT;
     PRAGMA user_version=3;`);
+  });
+  transaction(db, () => {
+    if (db.prepare('PRAGMA user_version').get().user_version >= 4) return;
+    db.exec(`CREATE TABLE stock_receipts (
+      organization_id TEXT NOT NULL REFERENCES organizations(id), id TEXT NOT NULL,
+      unit_id TEXT NOT NULL, supplier TEXT NOT NULL, nfe_key TEXT, received_at INTEGER NOT NULL,
+      actor_id TEXT NOT NULL REFERENCES users(id), request_hash TEXT NOT NULL,
+      PRIMARY KEY(organization_id,id), UNIQUE(organization_id,nfe_key),
+      FOREIGN KEY(organization_id,unit_id) REFERENCES units(organization_id,id)
+    ) STRICT;
+    CREATE INDEX stock_receipts_date ON stock_receipts(organization_id,received_at DESC,id);
+    CREATE TABLE stock_receipt_items (
+      organization_id TEXT NOT NULL, receipt_id TEXT NOT NULL, line INTEGER NOT NULL,
+      code TEXT NOT NULL, name TEXT NOT NULL, measure TEXT NOT NULL,
+      quantity_scaled INTEGER NOT NULL CHECK(quantity_scaled BETWEEN 1 AND 99999999999999),
+      unit_cost TEXT,
+      PRIMARY KEY(organization_id,receipt_id,line),
+      FOREIGN KEY(organization_id,receipt_id) REFERENCES stock_receipts(organization_id,id)
+    ) STRICT;
+    PRAGMA user_version=4;`);
+  });
+  transaction(db, () => {
+    if (db.prepare('PRAGMA user_version').get().user_version >= 5) return;
+    db.exec(`ALTER TABLE appointments ADD COLUMN completed_at INTEGER;
+    UPDATE appointments AS a SET completed_at=(
+      SELECT c.posted_at FROM cash_entries c WHERE c.organization_id=a.organization_id AND c.appointment_id=a.id
+    );
+    CREATE TABLE team_payments (
+      organization_id TEXT NOT NULL, id TEXT NOT NULL, professional_id TEXT NOT NULL,
+      PRIMARY KEY(organization_id,id),
+      FOREIGN KEY(organization_id,id) REFERENCES cash_entries(organization_id,id),
+      FOREIGN KEY(organization_id,professional_id) REFERENCES professionals(organization_id,id)
+    ) STRICT;
+    PRAGMA user_version=5;`);
+  });
+  transaction(db, () => {
+    if (db.prepare('PRAGMA user_version').get().user_version >= 6) return;
+    db.exec('ALTER TABLE professional_services ADD COLUMN active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)); PRAGMA user_version=6;');
   });
   return db;
 }

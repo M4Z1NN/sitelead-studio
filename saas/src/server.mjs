@@ -80,13 +80,20 @@ export function createSaasServer({ file = ':memory:', rateLimit = 300, authLimit
         return reply(method === 'POST' && (!id || operation === 'reply') ? 201 : 200,
           core.support(context, method, id, operation, data, Number(offset)));
       }
-      const match = /^\/api\/organizations\/([a-z0-9-]+)\/(units|customers|services|professionals|appointments|audit|cash)(?:\/([a-z0-9-]+)\/(reschedule|cancel|complete))?$/.exec(path);
+      const match = /^\/api\/organizations\/([a-z0-9-]+)\/(units|customers|services|professionals|appointments|audit|cash|stock|stock-receipts|appointment-payments|team-payments)(?:\/([a-z0-9-]+)(?:\/(reschedule|cancel|complete|pay))?)?$/.exec(path);
       requireThat(match, 'Rota não encontrada.', 404);
       const [, organizationId, collection, id, operation] = match;
       const context = core.context(identity, organizationId);
       if (method === 'GET' && !id) {
         const offset = url.searchParams.get('offset') ?? '0';
         requireThat(/^\d{1,8}$/.test(offset), 'Deslocamento inválido.');
+        if (collection === 'stock' || collection === 'stock-receipts') {
+          return reply(200, { items: core.stock(context, collection, Number(offset)), limit: 100, offset: Number(offset) });
+        }
+        if (collection === 'appointment-payments' || collection === 'team-payments') {
+          const items = collection === 'appointment-payments' ? core.appointmentPayments(context, Number(offset)) : core.teamPayments(context, Number(offset));
+          return reply(200, { items, limit: 100, offset: Number(offset) });
+        }
         const table = { audit: 'audit_logs', cash: 'cash_entries' }[collection] ?? collection;
         return reply(200, { items: core.list(context, table, Number(offset)), limit: 100, offset: Number(offset) });
       }
@@ -94,11 +101,20 @@ export function createSaasServer({ file = ':memory:', rateLimit = 300, authLimit
         const data = await body(req);
         if (operation === 'cancel') return reply(200, core.cancel(context, id, data));
         if (operation === 'complete') return reply(200, core.complete(context, id, data));
+        if (operation === 'pay') return reply(200, core.payAppointment(context, id, data));
         if (!id || operation === 'reschedule') return reply(id ? 200 : 201, core.schedule(context, data, id));
       }
       if (method === 'POST' && !id && collection === 'cash') return reply(201, core.postCash(context, await body(req)));
+      if (method === 'POST' && !id && collection === 'team-payments') return reply(201, core.payProfessional(context, await body(req)));
+      if (method === 'POST' && !id && collection === 'stock-receipts') {
+        core.permit(context, 'stock');
+        return reply(201, core.receiveStock(context, await body(req, 256 * 1024)));
+      }
       if (method === 'POST' && !id && ['units', 'customers', 'services', 'professionals'].includes(collection)) {
         return reply(201, core.create(context, collection, await body(req)));
+      }
+      if (method === 'PATCH' && id && !operation && ['units', 'customers', 'services', 'professionals'].includes(collection)) {
+        return reply(200, core.create(context, collection, await body(req), id));
       }
       throw new ApiError(404, 'Rota não encontrada.');
     } catch (error) {
@@ -112,13 +128,13 @@ export function createSaasServer({ file = ':memory:', rateLimit = 300, authLimit
   return { server, db };
 }
 
-async function body(req) {
+async function body(req, maxBytes = 16384) {
   requireThat(req.headers['content-type']?.split(';')[0] === 'application/json', 'Use application/json.', 415);
   const chunks = []; let length = 0;
   try {
     for await (const chunk of req.iterator({ destroyOnReturn: false })) {
       length += chunk.length;
-      requireThat(length <= 16384, 'Corpo excede 16 KiB.', 413);
+      requireThat(length <= maxBytes, 'Corpo excede ' + maxBytes / 1024 + ' KiB.', 413);
       chunks.push(chunk);
     }
   } finally { if (!req.complete) req.resume(); }
