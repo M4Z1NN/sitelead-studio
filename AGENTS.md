@@ -23,3 +23,7 @@ Leia e siga docs/REGRAS-COMUNS.md. Consulte docs/ESTADO.md, docs/TAREFAS.md e do
 As quatro skills em `.agents/skills/` fazem parte do repositório. Codex e Claude devem consultar o SKILL.md correspondente ao escopo: react-best-practices (React), web-design-guidelines (interface), supabase-postgres-best-practices (PostgreSQL/Supabase) e webapp-testing (testes web). Leia apenas as referências necessárias. O app atual usa SQLite; as orientações PostgreSQL se aplicam ao futuro SaaS quando essa tecnologia for adotada. Nenhuma dessas skills instala ou provisiona serviços.
 
 Entradas de descoberta para Claude Code ficam em .claude/skills e encaminham à fonte canônica acima. As diretrizes de interface usam uma cópia versionada com origem e hash; os testes seguem Playwright/TypeScript e o lançamento Electron existente.
+
+## Eficiência no Codex
+Use buscas seletivas e leia só as referências pertinentes além dos documentos obrigatórios. Em tarefas grandes, trabalhe por módulo, com arquivos-alvo, critérios de aceite e checkpoints curtos. Preserve decisões, pendências e validações ao compactar. Mantenha os testes exigidos pelo risco e pelo projeto.
+O comando `npm.cmd run codex:chat` seleciona modelo e esforço por mensagem no terminal. Consulte `docs/CODEX-CHAT.md` para perfis e compactação.

@@ -28,4 +28,5 @@ Trabalho paralelo inicial sugerido: uma pessoa em T002; outra em T003. As decis�
 
 | T017 | Aplicar a paleta do checklist ao Sitelead | Revisão | Codex | CSS analisado com PostCSS e oito pares de contraste verificados. `npm.cmd run build` concluído. Playwright confirmou as cores renderizadas do fundo, painel e botão principal em um perfil temporário. |
 
+| T018 | Roteamento local do Codex por mensagem | Revisão | Codex | Heurística e retomada do pacote v2 adaptadas para Node. OpenAI Docs e Graphify consultados. Os cinco perfis, persistência do ID e retomada foram verificados localmente, sem inferência real. [Uso](CODEX-CHAT.md). |
 | T019 | Referência Salon e núcleo web Sitelead | Em andamento | Codex | REA para observação autorizada; Node/SQLite e API existentes para persistência; interface nativa sem nova cadeia de build; Playwright instalado para aceite. PostgreSQL, integrações e deploy dependem de decisões e validações próprias. Evidências em REA_ANALYSIS.md. |

@@ -26,7 +26,7 @@ dependendo do pedido e das permissões do ambiente.
 | vitest-dev/vitest | Avaliar/reutilizar suíte de regras, componentes e mocks nas novas entregas | Vitest instalado; testes atuais usam node:test/tsx. Não migrar só para declarar uso; justificar escolha e compatibilidade |
 | coollabsio/coolify | Preparar implantação, ambiente, monitoramento e rollback quando o escopo alcançar hospedagem | Checkout verificado; não comprova servidor, conta ou deploy operacional. Preparar configuração revisável antes de publicar |
 | Vibe Coding Toolkit | Consultar bootstrap e matriz de capacidades quando a tarefa exigir preparação do ambiente | Referência registrada em setup.md; não consta dos sete checkouts do manifesto e bootstrap completo não foi comprovado |
-| REA / reverse-engineer-anything | Artefatos distribuídos, comparação de versões e engenharia reversa com evidências | Referência/skill; não usar para análise comum de código-fonte disponível |
+| REA / reverse-engineer-anything | Artefatos distribuídos, comparação de versões e engenharia reversa com evidências | Skill v49 e `rea-agents@6.8.0` registrados no Codex local. A CLI analisou JavaScript de teste e o servidor MCP respondeu a `initialize` e `tools/list` com 229 ferramentas. Provedores nativos opcionais ficaram fora do escopo. |
 | Git/GitHub e CI | Branch, revisão, PR, validações remotas e sincronização dos sócios | Usar conector quando suficiente; CLI existente para Git/autenticação por comando. Check local e CI são evidências distintas |
 
 As URLs e revisões exatas dos sete checkouts estão em `../tools/manifest.json`;

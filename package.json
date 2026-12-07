@@ -9,6 +9,7 @@
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "check": "node scripts/check.mjs",
+    "codex:chat": "node scripts/codex-chat.mjs",
     "build": "npm --prefix app run build",
     "test": "npm --prefix app test && npm run saas:test",
     "saas:start": "node saas/src/server.mjs",

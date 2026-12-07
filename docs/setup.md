@@ -1,5 +1,19 @@
 # Preparacao do Sitelead
 
+## Site comercial Stylo Hub
+
+### Identidade visual do Stylo Control
+
+`npm.cmd run check` e `node --test saas/tests/web.test.mjs` passaram. Uma sessão Playwright separada verificou login, painel e logout em 1440 e 375 px com banco em memória. Capturas de revisão em `.runtime/stylo-control/` e `.runtime/saas/web-mobile.png`.
+
+`npm.cmd run check` passou com 7 testes desktop, 13 testes de API, build e sintaxe da apresentação. Playwright em Chrome local validou a página comercial em 1440 e 375 px, incluindo imagem, navegação, demonstração, nomes das assinaturas, FAQ e link para o login. Capturas locais em `.runtime/stylo-preview/`. A fotografia foi gerada com ImageGen e exportada em JPEG. Sem deploy ou teste de assinatura real.
+
+## Roteamento local do Codex — T018
+
+`codex.cmd exec --help` e `codex.cmd exec resume --help` confirmaram os parâmetros de modelo, configuração e retomada na CLI instalada. `npm.cmd run codex:chat -- --dry-run` selecionou os cinco perfis esperados. Uma CLI simulada no Windows confirmou o envio literal do texto por stdin, a retomada por UUID após reiniciar, a indicação do comando para compactação e a abertura de nova conversa com `:new`. `git check-ignore .runtime/codex-chat-session` confirmou que o estado local é ignorado.
+
+`npm.cmd run check` passou com 7 testes desktop, 11 cenários SaaS, build e sintaxe da apresentação. A verificação do roteador não executou inferência, compactação real ou E2E Electron. Consulte [uso do roteador](CODEX-CHAT.md).
+
 ## UI SDK da Vercel — integração no desktop
 
 Graphify consultado para localizar o fluxo de demonstração. Skill oficial em
